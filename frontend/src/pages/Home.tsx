@@ -1,7 +1,7 @@
 import ReservationPromotionNotice, { ReservationPromotionBadge } from '../components/ReservationPromotionNotice';
 import { useReservationPromotionState } from '../hooks/useReservationPromotion';
 import { formatProductPrices } from "../utils/pricing"
-import { ArrowRight, CalendarDays, Leaf, Music2, Sparkles, UtensilsCrossed, Waves } from "lucide-react";
+import { ArrowRight, CalendarDays, Leaf, Music2, Sandwich, Sparkles, Sprout, Turntable, UtensilsCrossed, Waves } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
@@ -171,6 +171,13 @@ const HomePage = () => {
             ? <ReservationPromotionNotice promotion={promotion} loading={promotionLoading} />
             : <HeroFoodCarousel key={locale} products={popularProducts.slice(0, 4)} loading={loading} />}
         </HeroContent>
+        <HeroDoodles className="home-hero-doodles" aria-hidden="true">
+          <Sparkles className="hero-doodle-sprinkles" />
+          <span className="hero-doodle-sticker hero-doodle-food"><Sandwich /></span>
+          <span className="hero-doodle-sticker hero-doodle-plant"><Sprout /></span>
+          <span className="hero-doodle-sticker hero-doodle-record"><Turntable /></span>
+          <Music2 className="hero-doodle-note" />
+        </HeroDoodles>
         <HeroWave />
       </HeroSection>
 
@@ -299,6 +306,8 @@ const HomeShell = styled.main`
 
 const HeroSection = styled.section`
   --hero-wave-height: clamp(54px, 8.5vw, 116px);
+  --hero-doodles-height: clamp(36px, 4vw, 48px);
+  --hero-doodles-gap: 12px;
   position: relative;
   z-index: 3;
   overflow: hidden;
@@ -369,6 +378,37 @@ const HeroOverlay = styled.div`
   svg:nth-child(3) { right: 20px; bottom: 35px; color: #fdcd43; }
 `;
 
+const HeroDoodles = styled.div`
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  bottom: calc(var(--hero-wave-height) + var(--hero-doodles-gap));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.4vw, 20px);
+  height: var(--hero-doodles-height);
+  pointer-events: none;
+
+  .hero-doodle-sticker {
+    display: grid;
+    place-items: center;
+    width: var(--hero-doodles-height);
+    height: var(--hero-doodles-height);
+    border: 1px solid currentColor;
+    border-radius: 34% 30% 34% 18%;
+    box-shadow: 0 3px 0 #18251f;
+    color: #294b3e;
+  }
+
+  .hero-doodle-sticker > svg { width: 56%; height: 56%; stroke-width: 1.7; }
+  .hero-doodle-food { background: #f5ce67; transform: rotate(-12deg); }
+  .hero-doodle-plant { background: #cfe0bb; transform: rotate(7deg) translateY(-4px); }
+  .hero-doodle-record { background: #fff0dc; transform: rotate(-8deg) translateY(3px); }
+  .hero-doodle-sprinkles { width: 22px; height: 22px; color: #f9dfa1; transform: rotate(-14deg) translateY(-4px); }
+  .hero-doodle-note { width: 20px; height: 20px; color: #d7e8ba; transform: rotate(14deg) translateY(-6px); }
+`;
+
 const HeroContent = styled.div`
   --hero-copy-width: 820px;
   --hero-title-size: clamp(2.45rem, 5.1vw, 4.7rem);
@@ -387,7 +427,7 @@ const HeroContent = styled.div`
   align-items: center;
   gap: clamp(1.5rem, 4vw, 3rem);
   margin: 0 auto;
-  padding: 148px 2rem max(88px, calc(var(--hero-wave-height) + 12px));
+  padding: 148px 2rem calc(var(--hero-wave-height) + var(--hero-doodles-height) + 2 * var(--hero-doodles-gap));
 
   @media (max-width: 1000px) {
     grid-template-columns: 1fr;
@@ -398,7 +438,8 @@ const HeroContent = styled.div`
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    padding: 116px 1.25rem max(76px, calc(var(--hero-wave-height) + 12px));
+    padding-block-start: 116px;
+    padding-inline: 1.25rem;
   }
 `;
 
