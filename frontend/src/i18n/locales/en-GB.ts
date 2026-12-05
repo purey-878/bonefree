@@ -117,6 +117,8 @@ const enGB = {
     },
     events: { showMore: "Show more events ({{count}} remaining)",
       viewEvents: "See upcoming events",
+      viewEvent: "View event",
+      enlargePhoto: "Enlarge photo for {{title}}",
       upcoming: "Upcoming events",
       dateLabel: "Date",
       timeLabel: "Time",

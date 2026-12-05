@@ -8,7 +8,7 @@ import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 import ProductLabel from './ui/ProductLabel';
 import { homeAction, homeCard, homeHeading, homeKicker } from './homeStyles';
-import { publicEventDate } from '../utils/publicEvents';
+import { eventCardId, publicEventDate } from '../utils/publicEvents';
 import { resolvedLocale } from '../i18n';
 import EventPhoto from './EventPhoto';
 import EventLinks from './EventLinks';
@@ -25,7 +25,7 @@ export default function HomeUpcomingEvents() {
     {status === 'loading' ? <State className="home-event-state" role="status"><CalendarDays size={28} aria-hidden="true" /><p>{t('events.loading')}</p></State> : status === 'error' ? <State className="home-event-state" role="alert"><p>{t('events.loadError')}</p><button type="button" onClick={retry}>{t('actions.retry', {ns: 'common'})}</button></State> : events.length ? <Grid $single={events.length === 1}>{events.map((event, index) => {
       const date = publicEventDate(event.date, resolvedLocale());
       return <Card className="home-event-card" key={event.id}>
-        <Photo><EventPhoto event={event} />{index === 0 && <div className="next-label"><ProductLabel>{t('events.next')}</ProductLabel></div>}</Photo>
+        <Photo><EventPhoto event={event} detailsHref={`/events#${eventCardId(event.id)}`} />{index === 0 && <div className="next-label"><ProductLabel>{t('events.next')}</ProductLabel></div>}</Photo>
         <Copy>
           <Music2 className="event-copy-doodle" size={72} aria-hidden="true" />
           {event.kicker && <span className="event-kicker">{event.kicker}</span>}
@@ -73,15 +73,17 @@ const Grid = styled.div<{ $single: boolean }>`
   width: 100%;
   max-width: ${({$single}) => $single ? '1040px' : 'none'};
   margin-inline: auto;
-  --event-photo-height: ${({$single}) => $single ? '340px' : '260px'};
+  --event-photo-min-height: ${({$single}) => $single ? '340px' : '260px'};
+  --event-image-max-height: ${({$single}) => $single ? 'clamp(220px, 48svh, 320px)' : 'clamp(180px, 40svh, 260px)'};
   > article {
     display: ${({$single}) => $single ? 'grid' : 'flex'};
     flex-direction: column;
     grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
   }
   @media (max-width: 750px) {
-    grid-template-columns: 1fr;
-    --event-photo-height: 280px;
+    grid-template-columns: minmax(0, 1fr);
+    --event-photo-min-height: clamp(220px, 44vw, 280px);
+    --event-image-max-height: clamp(200px, 48svh, 320px);
     > article { display: flex; }
   }
 `;
@@ -95,29 +97,18 @@ const Card = styled.article`
 `;
 const Photo = styled.div`
   position: relative;
+  display: flex;
   min-width: 0;
   .event-photo-playful {
-    height: var(--event-photo-height);
-    min-height: 0;
-    padding: 24px 32px;
     background: var(--event-photo-tint, #e6efd7);
     border-bottom: 1px dashed #b5c69c;
   }
   .event-photo-print {
-    width: fit-content;
-    max-width: 100%;
-    height: 100%;
     padding: 8px 8px 14px;
     border-radius: 18px 18px 18px 6px;
     box-shadow: 0 4px 0 #294b3e26;
   }
-  .event-photo-print > img {
-    width: 100%;
-    height: 100%;
-    max-height: 100%;
-    object-fit: contain;
-    border-radius: 12px;
-  }
+  .event-photo-print > img { border-radius: 12px; }
   .event-photo-date { right: 16px; top: 16px; min-width: 56px; padding: 10px 8px; }
   .event-photo-date strong { font-size: 1.5rem; }
   .next-label { position: absolute; z-index: 3; bottom: 12px; left: 0; }

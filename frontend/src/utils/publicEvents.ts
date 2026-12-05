@@ -1,5 +1,9 @@
 import type { EventItemSettings } from '../types/siteSettings';
 
+export const eventImageFallback = '/assets/images/about-us-3.jpg';
+
+export const eventCardId = (id: string) => `event-${encodeURIComponent(id)}`;
+
 const validTime = (time: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
 
 export function upcomingPublicEvents(events: EventItemSettings[], now = new Date()) {

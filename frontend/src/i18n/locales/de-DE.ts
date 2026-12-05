@@ -117,6 +117,8 @@ const deDE = {
     },
     events: { showMore: "Weitere Veranstaltungen (noch {{count}})",
       viewEvents: "Kommende Events ansehen",
+      viewEvent: "Event ansehen",
+      enlargePhoto: "Foto zu {{title}} vergrößern",
       upcoming: "Kommende Events",
       dateLabel: "Datum",
       timeLabel: "Uhrzeit",

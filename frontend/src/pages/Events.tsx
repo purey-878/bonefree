@@ -1,22 +1,34 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { usePublicEvents } from '../hooks/usePublicEvents';
 import { ArrowDown, ArrowUpRight, CalendarDays, Clock3, MapPin, Music2, Shell, Sun, Waves } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import styled from 'styled-components';
 import Navbar from '../components/Navbar';
 import ProductLabel from '../components/ui/ProductLabel';
 import { resolvedLocale } from '../i18n';
-import { publicEventDate } from '../utils/publicEvents';
+import { eventCardId, publicEventDate } from '../utils/publicEvents';
 import EventPhoto from '../components/EventPhoto';
 import EventLinks from '../components/EventLinks';
 
 export default function Events() {
   const { t } = useTranslation('storefront');
   const locale = resolvedLocale();
+  const { hash } = useLocation();
   const { events: upcomingEvents, status, retry } = usePublicEvents();
   const [visibleCount, setVisibleCount] = useState(2);
-  const events = upcomingEvents.slice(0, visibleCount);
+  const targetId = hash.slice(1);
+  const targetIndex = targetId ? upcomingEvents.findIndex(event => eventCardId(event.id) === targetId) : -1;
+  const shownCount = Math.max(visibleCount, targetIndex + 1);
+  const events = upcomingEvents.slice(0, shownCount);
+
+  useEffect(() => {
+    if (targetIndex < 0) return;
+    const card = document.getElementById(targetId);
+    card?.focus({ preventScroll: true });
+    card?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }, [targetId, targetIndex]);
+
   return <Page>
     <Navbar />
     <Hero className="events-hero">
@@ -65,12 +77,14 @@ export default function Events() {
         <SectionHeading><div><Kicker><CalendarDays size={18} aria-hidden="true" />{t('events.follow')}</Kicker><h2 id="event-list-title">{t('events.upcoming')}</h2></div><p>{t('events.localTime')}</p></SectionHeading>
         {status === 'loading' ? <State className="event-state" role="status"><CalendarDays size={32} aria-hidden="true" /><p>{t('events.loading')}</p></State> : status === 'error' ? <State className="event-state" role="alert"><Music2 size={32} aria-hidden="true" /><p>{t('events.loadError')}</p><Retry type="button" onClick={retry}>{t('actions.retry', {ns: 'common'})}</Retry></State> : events.length ? <EventList>{events.map((event, index) => {
           const date = publicEventDate(event.date, locale);
-          return <EventCard className="event-card" $featured={index === 0} key={event.id} aria-labelledby={`event-title-${event.id}`}>
+          const cardId = eventCardId(event.id);
+          const titleId = `${cardId}:title`;
+          return <EventCard className="event-card" $featured={index === 0} key={event.id} id={cardId} tabIndex={-1} aria-labelledby={titleId}>
             <EventImage><EventPhoto event={event} /></EventImage>
             <EventCopy>
               {index === 0 && <ProductLabel>{t('events.next')}</ProductLabel>}
               {event.kicker && <Kicker className="event-kicker">{event.kicker}</Kicker>}
-              <h3 id={`event-title-${event.id}`}>{event.title}</h3>
+              <h3 id={titleId}>{event.title}</h3>
               {event.description && <p className="event-description">{event.description}</p>}
               <EventFacts>
                 <div><dt><CalendarDays size={19} aria-hidden="true" />{t('events.dateLabel')}</dt><dd><time dateTime={event.date}>{date.full}</time></dd></div>
@@ -82,7 +96,7 @@ export default function Events() {
             </EventCopy>
           </EventCard>;
         })}</EventList> : <State className="event-empty"><IconTile><Music2 size={32} aria-hidden="true" /></IconTile><h3>{t('events.emptyTitle')}</h3><p>{t('events.emptyText')}</p><Action to="/menu">{t('home.openMenu')}<ArrowUpRight size={18} aria-hidden="true" /></Action></State>}
-    {status === 'ready' && upcomingEvents.length > visibleCount && <MoreButton type="button" onClick={() => setVisibleCount(count => count + 2)}>{t('events.showMore', { count: upcomingEvents.length - visibleCount })}<ArrowUpRight size={18} aria-hidden="true" /></MoreButton>}
+    {status === 'ready' && upcomingEvents.length > shownCount && <MoreButton type="button" onClick={() => setVisibleCount(shownCount + 2)}>{t('events.showMore', { count: upcomingEvents.length - shownCount })}<ArrowUpRight size={18} aria-hidden="true" /></MoreButton>}
       </Schedule>
 
       <Atmosphere aria-label={t('events.ctaTitle')}>
@@ -224,15 +238,17 @@ const SectionHeading = styled.div`
 const EventList = styled.div`display: grid; gap: 30px;`;
 const EventCard = styled.article<{ $featured: boolean }>`
   display: grid;
+  scroll-margin-top: 95px;
   grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
   border: 1px solid var(--glass-border);
   border-radius: 32px;
   overflow: hidden;
   background: ${({$featured}) => $featured ? 'color-mix(in srgb, var(--brand-main) 8%, var(--glass-bg-strong))' : 'var(--glass-bg-strong)'};
-  @media (max-width: 750px) { grid-template-columns: 1fr; border-radius: 26px; }
+  &:focus-visible { outline: 2px solid var(--brand-secondary); outline-offset: 4px; }
+  @media (max-width: 750px) { grid-template-columns: minmax(0, 1fr); border-radius: 26px; }
 `;
 const EventImage = styled.div`
-  position: relative;
+  display: flex;
   min-width: 0;
 `;
 const EventCopy = styled.div`
@@ -244,7 +260,7 @@ const EventCopy = styled.div`
   padding: clamp(26px, 4vw, 48px);
   > .event-kicker { margin-top: 18px; color: var(--brand-secondary); }
   h3 { margin: 14px 0 18px; color: var(--brand-ink); font-size: clamp(2rem, 3.2vw, 3rem); line-height: 1.12; overflow-wrap: anywhere; }
-  .event-description { color: var(--brand-muted); font-size: .93rem; line-height: 1.8; margin: 0 0 25px; white-space: pre-line; }
+  .event-description { color: var(--brand-muted); font-size: .93rem; line-height: 1.8; margin: 0 0 25px; white-space: pre-line; overflow-wrap: anywhere; }
 `;
 const EventFacts = styled.dl`
   width: 100%;

@@ -137,6 +137,8 @@ const ptPT = {
     },
     events: { showMore: "Mostrar mais eventos ({{count}} por ver)",
       viewEvents: "Ver próximos eventos",
+      viewEvent: "Ver evento",
+      enlargePhoto: "Ampliar foto do evento {{title}}",
       upcoming: "Próximos eventos",
       dateLabel: "Data",
       timeLabel: "Hora",

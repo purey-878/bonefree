@@ -1,7 +1,7 @@
 import type { EventItemSettings, EventsSettings } from '../types/siteSettings';
-import { validEventLink, upcomingPublicEvents } from './publicEvents';
+import { eventImageFallback, validEventLink, upcomingPublicEvents } from './publicEvents';
 
-export const eventImageFallback = '/assets/images/about-us-3.jpg';
+export { eventImageFallback } from './publicEvents';
 export type EventIssue = 'title' | 'date' | 'time' | 'image' | 'length' | 'duplicate' | 'links';
 
 export function eventIssues(event: EventItemSettings): EventIssue[] {
