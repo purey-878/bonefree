@@ -1,4 +1,4 @@
-import { PUBLIC_PATHS } from './metadata';
+import { PUBLIC_PATHS } from './metadata.ts';
 /** Only a recent, explicitly captured public catalog may extend the product sitemap. */
 export function catalogSnapshotPaths(value: unknown, now = Date.now()): string[] {
   if (!value || typeof value !== 'object') throw new Error('Invalid catalog snapshot');

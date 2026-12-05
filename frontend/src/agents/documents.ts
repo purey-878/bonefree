@@ -1,7 +1,7 @@
 /** Build-only concise guides. No guessed hours, events, prices or legal terms. */
-import { BUSINESS } from '../seo/business';
-import { pageMetadata, PUBLIC_PATHS, SITE_URL, type PublicPath } from '../seo/metadata';
-import { AGENT_TOOLS } from './tools';
+import { BUSINESS } from '../seo/business.ts';
+import { pageMetadata, PUBLIC_PATHS, SITE_URL, type PublicPath } from '../seo/metadata.ts';
+import { AGENT_TOOLS } from './tools.ts';
 
 const bodies: Record<PublicPath, string> = {
   '/': `Bonefree is a vegan restaurant and bar in Costa da Caparica, Portugal. The restaurant serves plant-based food and cocktails.\n\nUse the menu for current dishes, ingredients and prices. Ask Paulo helps visitors choose starters, tacos or mains. Use the reservation page to check whether online reservations are enabled and to choose a date, time and party size. A link to the reservation form does not confirm a booking.`,

@@ -1,4 +1,4 @@
-import { BUSINESS } from './business';
+import { BUSINESS } from './business.ts';
 export const SITE_URL = BUSINESS.url;
 export const SITE_IMAGE = `${SITE_URL}/assets/images/bonefree-logo.png`;
 export const PUBLIC_PATHS = ['/', '/menu', '/about', '/events', '/contact', '/privacy', '/reservations', '/meal-finder'] as const;

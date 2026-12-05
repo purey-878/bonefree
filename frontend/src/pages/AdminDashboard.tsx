@@ -1,6 +1,7 @@
 import { brandLogo } from "../constants/brandLogo"
 import EventsEditor from "../components/admin/EventsEditor"
-import { eventImageFallback, eventsHaveIssues } from "../utils/eventEditor"
+import { eventsHaveIssues } from "../utils/eventEditor"
+import { eventImageFallback } from "../utils/publicEvents"
 import PricingOptionsEditor from "../components/admin/PricingOptionsEditor"
 import { formatProductPrices, pricingOptionsInvalid } from "../utils/pricing"
 import { saveProductDraft } from "../services/productEditor"

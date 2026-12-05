@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { resolvedLocale } from '../i18n';
 import type { Award, PublicPromotion } from '../services/reservationService';
-import { reservationPercent } from '../utils/reservationFormatting';
+import { reservationHref, reservationPercent } from '../utils/reservationFormatting';
 import '../i18n/reservations';
 import './ReservationPromotionNotice.css';
 
@@ -57,12 +57,12 @@ export default function ReservationPromotionNotice({ promotion, variant = 'home'
       <h2 className="hero-promo-scope">{t('promoScope', { scope: promotion.scope })}</h2>
     </div>
     <p className="hero-promo-hint">{t('promoHint')}</p>
-    <Link className="reservation-promo-action" to={`/reservations?date=${promotion.next_date}`}>{t('navigation.reserveTable', { ns: 'common' })}<ArrowUpRight size={18} aria-hidden="true" /></Link>
+    <Link className="reservation-promo-action" to={reservationHref(promotion.next_date)}>{t('navigation.reserveTable', { ns: 'common' })}<ArrowUpRight size={18} aria-hidden="true" /></Link>
     {terms}
   </aside>;
   return <aside className={`reservation-promo-notice promo-notice--${variant}`} aria-label={t('promoKicker')}>
     <div className="reservation-promo-top"><strong className="reservation-promo-sticker"><span className="visually-hidden">{t('percentage')} </span>−{reservationPercent(promotion.percentage, resolvedLocale())}%</strong><div><span className="reservation-promo-kicker">{t('promoKicker')}</span><strong className="reservation-promo-scope">{t('promoScope', { scope: promotion.scope })}</strong></div>
-      {onChoose ? <button className="reservation-promo-action" type="button" aria-label={t('promoBook')} onClick={() => onChoose(promotion.next_date)}><ArrowUpRight size={18} aria-hidden="true" /></button> : <Link className="reservation-promo-action" aria-label={t('promoBook')} to={`/reservations?date=${promotion.next_date}`}><ArrowUpRight size={18} aria-hidden="true" /></Link>}
+      {onChoose ? <button className="reservation-promo-action" type="button" aria-label={t('promoBook')} onClick={() => onChoose(promotion.next_date)}><ArrowUpRight size={18} aria-hidden="true" /></button> : <Link className="reservation-promo-action" aria-label={t('promoBook')} to={reservationHref(promotion.next_date)}><ArrowUpRight size={18} aria-hidden="true" /></Link>}
     </div>
     {variant === 'booking' && <div className="reservation-promo-context">
       {promotion.description && <p>{promotion.description}</p>}

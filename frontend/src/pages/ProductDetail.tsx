@@ -1,3 +1,4 @@
+import { reservationHref } from '../utils/reservationFormatting';
 import { ReservationPromotionBadge } from '../components/ReservationPromotionNotice';
 import { useReservationPromotion } from '../hooks/useReservationPromotion';
 import { formatProductPrices } from "../utils/pricing"
@@ -321,7 +322,7 @@ export const ProductDetail = () => {
             </div>
 
             <ProductPricingDetails portions={product.portions} extras={product.extras} />
-            <div className="pd-actions"><Link className="pd-reserve-btn reservation-reserve-button" to={promotion ? `/reservations?date=${promotion.next_date}` : "/reservations"}>{t("home.reserveTable")}<ReservationPromotionBadge promotion={promotion} compact /><ArrowUpRight size={19} aria-hidden="true" /></Link><Link className="pd-menu-link" to="/menu">{t("productDetail.backMenu")}<ArrowUpRight size={17} aria-hidden="true" /></Link></div>
+            <div className="pd-actions"><Link className="pd-reserve-btn reservation-reserve-button" to={reservationHref(promotion?.next_date)}>{t("home.reserveTable")}<ReservationPromotionBadge promotion={promotion} compact /><ArrowUpRight size={19} aria-hidden="true" /></Link><Link className="pd-menu-link" to="/menu">{t("productDetail.backMenu")}<ArrowUpRight size={17} aria-hidden="true" /></Link></div>
 
 
             {inactiveNonBaseIngredients.length > 0 && (

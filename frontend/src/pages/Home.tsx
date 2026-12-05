@@ -16,12 +16,13 @@ import ProductLabel from "../components/ui/ProductLabel";
 import HomeUpcomingEvents from '../components/HomeUpcomingEvents';
 import HomeStory from '../components/HomeStory';
 import { ProductCardSkeleton, Skeleton } from "../components/ui/Skeleton";
-import { ASSETS } from "../constants/assets";
+import { heroBannerImage } from "../constants/assets";
 import i18n, { resolvedLocale } from "../i18n";
 import { getPublicChefSpecial, productService } from "../services";
 import type { Product } from "../types/product";
 import { applyApiImageFallback, productImageFallback, resolveProductImageUrl } from "../utils/imageFallback";
 import { primaryProductMediaUrl } from "../utils/productMedia";
+import { reservationHref } from '../utils/reservationFormatting';
 
 type CategorySummary = {
   count: number;
@@ -146,7 +147,6 @@ const HomePage = () => {
         <HeroOverlay aria-hidden="true"><Leaf /><Waves /><Music2 /></HeroOverlay>
         <Navbar />
         <HeroContent>
-
           <HeroCopy>
             <Eyebrow>
               <Sparkles size={16} />
@@ -159,12 +159,11 @@ const HomePage = () => {
                 <UtensilsCrossed size={18} aria-hidden="true" />
                 {t("home.openMenu")}
               </PrimaryCta>
-              <SecondaryCta className="reservation-reserve-button" to={promotion ? `/reservations?date=${promotion.next_date}` : "/reservations"}>
+              <SecondaryCta className="reservation-reserve-button" to={reservationHref(promotion?.next_date)}>
                 <CalendarDays size={18} aria-hidden="true" />{t("home.reserveTable")}<ReservationPromotionBadge promotion={promotion} compact />
               </SecondaryCta>
             </HeroActions>
             <HeroEventsLink className="home-events-link" to="/events"><Music2 size={18} aria-hidden="true" />{t('events.viewEvents')}<ArrowRight size={17} aria-hidden="true" /></HeroEventsLink>
-
           </HeroCopy>
 
           {promotion || promotionLoading
@@ -245,7 +244,7 @@ const HomePage = () => {
             {t("home.openFullMenu")}
             <ArrowRight size={18} aria-hidden="true" />
           </PrimaryCta>
-          <SecondaryCta className="reservation-reserve-button" to={promotion ? `/reservations?date=${promotion.next_date}` : "/reservations"}><CalendarDays size={17} aria-hidden="true" />{t("home.reserveTable")}<ReservationPromotionBadge promotion={promotion} compact /></SecondaryCta>
+          <SecondaryCta className="reservation-reserve-button" to={reservationHref(promotion?.next_date)}><CalendarDays size={17} aria-hidden="true" />{t("home.reserveTable")}<ReservationPromotionBadge promotion={promotion} compact /></SecondaryCta>
         </div>
       </FavoritesSection>
 
@@ -313,13 +312,7 @@ const HeroSection = styled.section`
   overflow: hidden;
   background:
     linear-gradient(90deg, rgba(31, 37, 30, .9), rgba(46, 43, 32, .58)),
-    url(${ASSETS.images.hero.heroBanner}) center / cover no-repeat;
-  background-attachment: scroll;
-  background-position: center;
-
-  @media (max-width: 767px) {
-    background-attachment: scroll;
-  }
+    url(${heroBannerImage}) center / cover no-repeat;
 `;
 
 function HeroWave() {
@@ -697,8 +690,6 @@ const PopularCarousel = styled.div`
   @media (max-width: 520px) {
     grid-auto-columns: min(78vw, 340px);
     gap: 0.85rem;
-    padding: 4px 4px 10px;
-    scroll-padding-inline: 4px;
   }
 `;
 

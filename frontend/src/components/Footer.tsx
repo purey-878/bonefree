@@ -9,6 +9,7 @@ import { getPublicCompanyDetails, getPublicSocialMediaSettings } from "../servic
 import { defaultCompanyDetails, defaultSocialMediaSettings, socialIconPaths } from "../utils/footerSettings"
 import { useTranslation } from "react-i18next"
 import WaveBorder from "./WaveBorder"
+import { reservationHref } from '../utils/reservationFormatting';
 
 const Footer: React.FC = () => {
   const { t } = useTranslation(["storefront", "common"])
@@ -46,7 +47,7 @@ const Footer: React.FC = () => {
         <div className="bf-footer-intro">
           <Link to="/" className="bf-footer-logo" aria-label={t("navigation.bonefreeHome", { ns: "common" })}><img {...brandLogo} sizes="88px" alt={companyDetails.brandName} /></Link>
           <p>{t("footer.description")}</p>
-          <Link to={promotion ? `/reservations?date=${promotion.next_date}` : "/reservations"} className="bf-footer-reserve reservation-reserve-button"><Sparkles size={18} aria-hidden="true" />{t("navigation.reserveTable", { ns: "common" })}<ReservationPromotionBadge promotion={promotion} compact /><ArrowUpRight size={19} aria-hidden="true" /></Link>
+          <Link to={reservationHref(promotion?.next_date)} className="bf-footer-reserve reservation-reserve-button"><Sparkles size={18} aria-hidden="true" />{t("navigation.reserveTable", { ns: "common" })}<ReservationPromotionBadge promotion={promotion} compact /><ArrowUpRight size={19} aria-hidden="true" /></Link>
         </div>
 
         <div className="bf-footer-grid">

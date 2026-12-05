@@ -1,4 +1,4 @@
-import { PUBLIC_PATHS } from '../seo/metadata';
+import { PUBLIC_PATHS } from '../seo/metadata.ts';
 
 export const AGENT_TOOLS = [
   { name: 'get_restaurant_info', description: 'Read public Bonefree restaurant identity, contact details and verified profile links. Does not provide current opening hours or make bookings.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } },

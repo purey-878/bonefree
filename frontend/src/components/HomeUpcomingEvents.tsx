@@ -12,6 +12,7 @@ import { eventCardId, publicEventDate } from '../utils/publicEvents';
 import { resolvedLocale } from '../i18n';
 import EventPhoto from './EventPhoto';
 import EventLinks from './EventLinks';
+import { reservationHref } from '../utils/reservationFormatting';
 
 export default function HomeUpcomingEvents() {
   const { t } = useTranslation('storefront');
@@ -36,7 +37,7 @@ export default function HomeUpcomingEvents() {
           </div>
           {event.description && <p>{event.description}</p>}
           <div className="event-actions">
-            <Link className="reservation-reserve-button" to={promotion ? `/reservations?date=${promotion.next_date}` : "/reservations"}>{t('home.reserveTable')}<ReservationPromotionBadge promotion={promotion} compact /><ArrowUpRight size={17} aria-hidden="true" /></Link>
+            <Link className="reservation-reserve-button" to={reservationHref(promotion?.next_date)}>{t('home.reserveTable')}<ReservationPromotionBadge promotion={promotion} compact /><ArrowUpRight size={17} aria-hidden="true" /></Link>
             <EventLinks event={event} />
           </div>
         </Copy>

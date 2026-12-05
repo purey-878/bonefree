@@ -1,3 +1,4 @@
+import { reservationHref } from '../utils/reservationFormatting';
 import { ReservationPromotionBadge } from '../components/ReservationPromotionNotice';
 import { useReservationPromotion } from '../hooks/useReservationPromotion';
 import { restoreMenuPriceRange } from "../utils/menuFilters";
@@ -342,7 +343,7 @@ function Menu() {
             <p className="menu-eyebrow"><Sparkles size={14} aria-hidden="true" />{t("menu.eyebrow")}</p>
             <h1><span className="menu-title-desktop">{t("menu.title")}</span><span className="menu-title-mobile">{t("menu.eyebrow")}</span></h1>
             <p className="menu-mobile-description">{t("menu.shortDescription")}</p>
-            <Link to={promotion ? `/reservations?date=${promotion.next_date}` : "/reservations"} className="menu-reservation-link reservation-reserve-button"><CalendarDays size={18} aria-hidden="true" />{t("menu.reserveTable")}<ReservationPromotionBadge promotion={promotion} compact /></Link>
+            <Link to={reservationHref(promotion?.next_date)} className="menu-reservation-link reservation-reserve-button"><CalendarDays size={18} aria-hidden="true" />{t("menu.reserveTable")}<ReservationPromotionBadge promotion={promotion} compact /></Link>
           </div>
           <Link to="/meal-finder" className="menu-paulo-callout">
             <svg className="menu-paulo-character" viewBox="0 0 80 80" fill="none" aria-hidden="true" focusable="false">

@@ -1,18 +1,12 @@
 # Dependencies
 node_modules/
-frontend/node_modules/
 
 # Build output
 dist/
-frontend/dist/
-
 
 # Vite / frontend caches
 .vite/
 .vite-temp/
-frontend/.vite/
-frontend/.vite-temp/
-frontend/node_modules/.tmp/
 
 # Python cache
 __pycache__/
@@ -23,11 +17,7 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 
-
 # Virtual environments
-.venv/
-venv/
-# Python virtual environments
 .venv/
 .venv-backup/
 venv/
@@ -54,5 +44,3 @@ examples/
 .DS_Store
 .idea/
 .vscode/
-
-#test git log again

@@ -279,7 +279,7 @@ img {
 
 .menu {
 
-  background: url('/assets/images/index-menu-background.jpeg') center/cover no-repeat;
+  background: url('/assets/images/index-menu-background.webp') center/cover no-repeat;
   background-attachment: fixed;
   min-height: 100vh;
 }

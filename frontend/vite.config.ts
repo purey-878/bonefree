@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { agentManifest, llmsText, markdownFile, pageMarkdown, serverCard } from './src/agents/documents';
-import { catalogSnapshotPaths } from './src/seo/catalogSnapshot';
+import { agentManifest, llmsText, markdownFile, pageMarkdown, serverCard } from './src/agents/documents.ts';
+import { catalogSnapshotPaths } from './src/seo/catalogSnapshot.ts';
 import { createServer, defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { ASSETS } from './src/constants/assets';
-import { metadataHtml, pageMetadata, PUBLIC_PATHS, SITE_URL, staticContent, type PageMetadata } from './src/seo/metadata';
+import { heroBannerImage } from './src/constants/assets.ts';
+import { metadataHtml, pageMetadata, PUBLIC_PATHS, SITE_URL, staticContent, type PageMetadata } from './src/seo/metadata.ts';
 
 function restaurantPages(): Plugin {
   let apiOrigin = '';
@@ -19,7 +19,7 @@ function restaurantPages(): Plugin {
     },
     transformIndexHtml(html) {
       const meta = pageMetadata('/');
-      const priorities = `<!--home-priority:start--><link rel="preload" as="image" href="${ASSETS.images.hero.heroBanner}" fetchpriority="high" /><!--home-priority:end-->`;
+      const priorities = `<!--home-priority:start--><link rel="preload" as="image" href="${heroBannerImage}" fetchpriority="high" /><!--home-priority:end-->`;
       const apiHint = apiOrigin ? `<link rel="preconnect" href="${apiOrigin}" crossorigin />` : '';
       return html.replace('<!--seo-head-->', `${metadataHtml(meta)}\n${apiHint}\n${priorities}`).replace('<!--seo-content-->', `<!--initial-html:start-->${staticContent(meta)}<!--initial-html:end-->`);
     },

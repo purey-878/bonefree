@@ -1,10 +1,12 @@
 import ast
+from os import walk
 from pathlib import Path
 import unittest
 
 
 ROOT = Path(__file__).resolve().parents[2]
 BACKEND = ROOT / "backend"
+BACKEND_LOCAL_DIRECTORIES = {"alembic", "tests", "venv", "__pycache__"}
 ROUTE_METHODS = {"get", "post", "put", "patch", "delete", "options", "head", "trace"}
 OPTIONAL_CUSTOMER_AUTH_OPERATION_IDS = {
     "cart_get_cart",
@@ -41,12 +43,20 @@ FORBIDDEN_IDENTIFIER_PARTS = {
 }
 
 
+def _source_files(root: Path, excluded_directories: set[str]):
+    for folder, directories, filenames in walk(root):
+        directories[:] = [
+            name for name in directories
+            if not name.startswith(".") and name not in excluded_directories
+        ]
+        yield from (Path(folder) / name for name in filenames)
+
+
 def _runtime_python_files():
-    for path in BACKEND.rglob("*.py"):
-        relative_parts = path.relative_to(BACKEND).parts
-        if relative_parts[0] in {"alembic", "tests", ".venv", "venv", "__pycache__"}:
-            continue
-        yield path
+    yield from (
+        path for path in _source_files(BACKEND, BACKEND_LOCAL_DIRECTORIES)
+        if path.suffix == ".py"
+    )
 
 
 def _route_operation_id(decorator: ast.Call) -> str | None:
@@ -90,28 +100,22 @@ def _dependency_names(node: ast.FunctionDef | ast.AsyncFunctionDef) -> set[str]:
 
 class BackendConventionTests(unittest.TestCase):
     def test_active_sources_do_not_restore_removed_refunds_or_legacy_branding(self):
-        source_roots = [BACKEND, ROOT / "frontend" / "src"]
-        extra_files = [ROOT / "frontend" / "openapi" / "openapi.json"]
+        source_roots = [
+            (BACKEND, BACKEND_LOCAL_DIRECTORIES),
+            (ROOT / "frontend" / "src", set()),
+        ]
+        paths = [ROOT / "frontend" / "openapi" / "openapi.json"]
         allowed_suffixes = {".css", ".html", ".js", ".json", ".py", ".ts", ".tsx"}
         violations = []
 
-        paths = list(extra_files)
-        for source_root in source_roots:
+        for source_root, excluded_directories in source_roots:
             paths.extend(
                 path
-                for path in source_root.rglob("*")
-                if path.is_file() and path.suffix.casefold() in allowed_suffixes
+                for path in _source_files(source_root, excluded_directories)
+                if path.suffix.casefold() in allowed_suffixes
             )
 
         for path in paths:
-            relative_parts = path.relative_to(ROOT).parts
-            if len(relative_parts) >= 2 and relative_parts[:2] in {
-                ("backend", "alembic"),
-                ("backend", "tests"),
-                ("backend", ".venv"),
-                ("backend", "venv"),
-            }:
-                continue
             text = path.read_text(encoding="utf-8").casefold()
             for forbidden in ("refund", "prey"):
                 if forbidden in text:

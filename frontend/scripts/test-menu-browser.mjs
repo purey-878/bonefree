@@ -16,7 +16,7 @@ const server = http.createServer((req, res) => {
   res.end(fs.readFileSync(file));
 });
 await new Promise(resolve => server.listen(19011, '127.0.0.1', resolve));
-const chrome = spawn(process.env.CHROME_BIN || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--no-first-run', '--disable-background-networking', '--remote-debugging-port=19013', `--user-data-dir=${output}/profile`, 'about:blank'], { stdio: 'ignore' });
+const chrome = spawn(process.env.CHROME_BIN || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--no-first-run', '--disable-extensions', '--disable-background-networking', '--remote-debugging-port=19013', `--user-data-dir=${output}/profile`, 'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 let ws;
 const passes = [], errors = [], calls = [];
@@ -79,7 +79,7 @@ try {
   const feedEnd = () => evaluate('document.querySelector(".menu-feed-status").scrollIntoView({block:"end",behavior:"instant"})');
   const input = value => evaluate(`(()=>{const e=document.getElementById('menu-search');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event('input',{bubbles:true}));})()`);
   const click = selector => evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
-  await send('Page.enable'); await send('Runtime.enable'); await send('Fetch.enable', { patterns: [{ urlPattern: 'https://api.bonefree.pt/*', requestStage: 'Request' }] });
+  await send('Page.enable'); await send('Page.bringToFront'); await send('Runtime.enable'); await send('Fetch.enable', { patterns: [{ urlPattern: 'https://api.bonefree.pt/*', requestStage: 'Request' }] });
   // Supported-API test double only: production never installs a WebMCP polyfill.
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__agentTools=new Map();Object.defineProperty(document,'modelContext',{configurable:true,value:{registerTool(tool,options){window.__agentTools.set(tool.name,tool);options?.signal.addEventListener('abort',()=>window.__agentTools.delete(tool.name),{once:true});},unregisterTool(name){window.__agentTools.delete(name);}}});` });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: "if(location.protocol==='http:')localStorage.setItem('bonefree_locale','en-GB');sessionStorage.clear();history.scrollRestoration='manual';window.__menuObservers=new Set();const NativeObserver=IntersectionObserver;window.IntersectionObserver=class extends NativeObserver{observe(e){if(e.classList.contains('menu-feed-status'))window.__menuObservers.add(this);super.observe(e)}disconnect(){window.__menuObservers.delete(this);super.disconnect()}};" });
@@ -164,7 +164,7 @@ try {
   await wait('document.querySelectorAll(".menu-product-card").length===16 && document.querySelectorAll(".menu-category-list button").length===11', 'extended categories');
   const key = async (key, shift=false) => {
     const codes = {Tab:9,Enter:13,Escape:27};
-    await send('Input.dispatchKeyEvent',{type:'keyDown',key,code:key,windowsVirtualKeyCode:codes[key],modifiers:shift?8:0});
+    await send('Input.dispatchKeyEvent',{type:'keyDown',key,code:key,windowsVirtualKeyCode:codes[key],modifiers:shift?8:0,text:key==='Enter'?'\r':undefined});
     await send('Input.dispatchKeyEvent',{type:'keyUp',key,code:key,windowsVirtualKeyCode:codes[key],modifiers:shift?8:0});
   };
   const tap = async selector => {
@@ -187,7 +187,17 @@ try {
     assert(!result.overflow, `No document overflow at ${width}px`);
     assert(await evaluate('(()=>{const cards=[...document.querySelectorAll(".products-grid .menu-product-card")];return cards.length>0&&cards.every(card=>{const r=card.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&card.scrollWidth<=card.clientWidth+1&&card.scrollHeight<=card.clientHeight+1})})()'), `Product cards fit without clipped content at ${width}px`);
     assert(result.cta >= 44, `Reservation target is at least 44px at ${width}px`);
-    if(width<768){assert(result.image>=169&&result.image<=217,`Compact contained food image at ${width}px`);assert(result.paulo<94,`Paulo banner is about 15–20% shorter at ${width}px`);assert(result.logo===48,`Mobile logo is readable at ${width}px`);}
+    if(width<768){
+      assert(result.image>=169&&result.image<=217,`Compact contained food image at ${width}px`);
+      assert(await evaluate(`(() => {
+        const callout = document.querySelector('.menu-paulo-callout');
+        const action = callout.querySelector('.menu-paulo-action').getBoundingClientRect();
+        const bounds = callout.getBoundingClientRect();
+        return callout.getAttribute('href') === '/meal-finder' && action.height >= 44 &&
+          action.left >= bounds.left && action.right <= bounds.right && action.bottom <= bounds.bottom;
+      })()`), `Meal Finder callout fits with a readable action at ${width}px`);
+      assert(result.logo===48,`Mobile logo is readable at ${width}px`);
+    }
   }
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await wait('document.querySelector(".menu-category-list").classList.contains("has-more")','category overflow cue');
