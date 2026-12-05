@@ -6,6 +6,7 @@ frontend/node_modules/
 dist/
 frontend/dist/
 
+
 # Vite / frontend caches
 .vite/
 .vite-temp/
@@ -22,8 +23,13 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 
+
 # Virtual environments
 .venv/
+venv/
+# Python virtual environments
+.venv/
+.venv-backup/
 venv/
 
 # Local env files
