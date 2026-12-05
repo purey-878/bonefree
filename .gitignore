@@ -54,3 +54,5 @@ examples/
 .DS_Store
 .idea/
 .vscode/
+
+#test git log
