@@ -5,11 +5,11 @@ import { ArrowRight, CalendarDays, Leaf, Music2, Sparkles, UtensilsCrossed, Wave
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
-import styled from "styled-components";
+import styled, { keyframes } from "styled-components";
 import { homeAction, homeCard, homeHeading, homeKicker } from "../components/homeStyles";
 
 import Navbar from "../components/Navbar";
-import HeroOceanWave from "../components/HeroOceanWave";
+import WaveBorder from "../components/WaveBorder";
 import HeroFoodCarousel from "../components/HeroFoodCarousel";
 import { ProductCard } from "../components/ui/ProductCard";
 import ProductLabel from "../components/ui/ProductLabel";
@@ -288,15 +288,17 @@ const HomePage = () => {
 const HomeShell = styled.main`
   position: relative;
   --home-paper: #fffaf0;
+  --home-background: #faf8f0;
   --home-mint: #e6efd7;
   --home-line: #dbe2ce;
   min-height: 100vh;
   overflow: hidden;
-  background: #faf8f0;
+  background: var(--home-background);
   color: var(--brand-ink);
 `;
 
 const HeroSection = styled.section`
+  --hero-wave-height: clamp(54px, 8.5vw, 116px);
   position: relative;
   z-index: 3;
   overflow: hidden;
@@ -311,22 +313,48 @@ const HeroSection = styled.section`
   }
 `;
 
-const HeroWave = styled(HeroOceanWave)`
-  --hero-wave-height: clamp(76px, 8.6vw, 124px);
+function HeroWave() {
+  const wave = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const element = wave.current;
+    if (!element || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  return <HeroWaveFrame ref={wave} data-visible={visible}><WaveBorder repeat /></HeroWaveFrame>;
+}
+
+const waveTravel = keyframes`
+  to { transform: translateX(-50%); }
+`;
+
+const HeroWaveFrame = styled.div`
+  --wave-accent: #f5ce67;
+  --wave-accent-opacity: .85;
+  --wave-middle: #cfe0bb;
+  --wave-base: var(--home-background);
   position: absolute;
   z-index: 2;
-  bottom: calc(var(--hero-wave-height) * -0.16);
+  bottom: -1px;
   left: 0;
-  display: block;
   width: 100%;
   height: var(--hero-wave-height);
-  color: #faf8f0;
+  overflow: hidden;
   pointer-events: none;
 
+  > svg {
+    display: block;
+    width: 200%;
+    height: 100%;
+  }
 
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-    transform: none;
+  @media (prefers-reduced-motion: no-preference) {
+    > svg { animation: ${waveTravel} 28s linear infinite paused; }
+    &[data-visible='true'] > svg { animation-play-state: running; }
   }
 `;
 
@@ -359,7 +387,7 @@ const HeroContent = styled.div`
   align-items: center;
   gap: clamp(1.5rem, 4vw, 3rem);
   margin: 0 auto;
-  padding: 148px 2rem 88px;
+  padding: 148px 2rem max(88px, calc(var(--hero-wave-height) + 12px));
 
   @media (max-width: 1000px) {
     grid-template-columns: 1fr;
@@ -370,7 +398,7 @@ const HeroContent = styled.div`
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    padding: 116px 1.25rem 76px;
+    padding: 116px 1.25rem max(76px, calc(var(--hero-wave-height) + 12px));
   }
 `;
 
