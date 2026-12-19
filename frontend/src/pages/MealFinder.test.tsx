@@ -19,31 +19,39 @@ describe('Meal Finder landing and questionnaire rendering', () => {
    expect(html).toContain('href="/menu"');
   }
  });
- it('renders answer buttons, progress, saved selections and dietary guidance',async()=>{
-  const html=await render('en-GB',0);
+ it('renders answer buttons, progress, saved selections without a separate dietary control',async()=>{
+  const html=await render('en-GB',1);
   expect(html).toContain('aria-pressed="true"');
   expect(html).toContain('<progress');
-  expect(html).toContain('Question 1 of 3');
+  expect(html).toContain('Question 2 of 4');
+  expect(html).not.toContain('Do you need gluten-free dishes?');
+  expect(html).not.toContain('type="radio"');
+ });
+ it('asks about gluten as the first question without a default answer',async()=>{
+  const html=await render('en-GB',0);
+  expect(html).toContain('Question 1 of 4');
   expect(html).toContain('cross-contact');
-  expect(html.match(/type="radio"/g)).toHaveLength(2);
+  expect(html.match(/aria-pressed="false"/g)).toHaveLength(2);
   expect(html).toContain('Do you need gluten-free dishes?');
   expect(html).toContain('Yes, gluten-free');
   expect(html).not.toContain('Optional dietary preference');
   expect(html).not.toContain('<details');
  });
  it('uses fixed style questions without group or extras controls',async()=>{
-  const html=await render('en-GB',1);
+  const html=await render('en-GB',2);
+  expect(html).toContain('data-expression="curious"');
   expect(html).toContain('What style sounds good?');
   expect(html).not.toContain('?answers');
  });
  it('discards historical configurable quiz state',async()=>{
   const html=await render('en-GB',-3);
-  expect(html).toContain('Find my meal');
-  expect(html).not.toContain('<progress');
+  expect(html).toContain('Question 1 of 4');
+  expect(html).toContain('data-expression="welcome"');
+  expect(html).not.toContain('aria-pressed="true"');
  });
  it('renders no admin question, product, baseline or preview editors',async()=>{
   const html=await render('en-GB',-4);
-  expect(html).toContain('The three questions and matching rules are fixed');
+  expect(html).toContain('The four questions and matching rules are fixed');
   expect(html).not.toContain('<fieldset');
   expect(html).not.toContain('Preview saved');
  });

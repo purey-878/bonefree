@@ -1,0 +1,1 @@
+Add square portraits named welcome.webp, curious.webp, wink.webp, thinking.webp and delighted.webp here. PNG and JPG also work. Use one file per expression. Missing portraits use the illustrated face. Rebuild the frontend after adding files.

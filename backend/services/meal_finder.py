@@ -76,7 +76,11 @@ def settings(db):
 
 
 def configuration(db):
-    return Configuration(version=QUESTIONNAIRE_VERSION, enabled=settings(db).enabled, questions=fixed_questions())
+    enabled = settings(db).enabled
+    return Configuration(
+        version=QUESTIONNAIRE_VERSION, enabled=enabled, questions=fixed_questions(),
+        gluten_free_choices=gluten_free_choices(db) if enabled else [],
+    )
 
 
 def save_settings(db, data):
@@ -96,27 +100,43 @@ def source_text(name, description):
     return ''.join(c for c in raw if not unicodedata.combining(c))
 
 
+def available_dishes(db, categories, gluten_free):
+    category = func.lower(func.trim(Category.category_name))
+    statement = (select(Product.id, Product.name, Product.product_description, category.label("category"))
+        .join(Category, Category.id == Product.category_id)
+        .where(Product.status == EntityStatus.ACTIVE, Product.deleted_at.is_(None),
+               Product.available.is_(True), Product.contains_alcohol.is_(False),
+               Category.status == EntityStatus.ACTIVE,
+               category.in_(categories),
+               starting_price_expression().is_not(None)))
+    if gluten_free:
+        statement = statement.where(Product.gluten_free.is_(True))
+    rows = db.execute(statement).all()
+    unavailable = unavailable_base_product_ids(db, [r.id for r in rows])
+    return [row for row in rows if row.id not in unavailable]
+
+
+def gluten_free_choices(db):
+    courses = {name: key for key, names in COURSES.items() for name in names}
+    choices = set()
+    for row in available_dishes(db, list(courses), True):
+        description = source_text(row.name, row.product_description)
+        styles = ['any', *(key for key, pattern in STYLE_PATTERNS.items() if re.search(pattern, description))]
+        ingredients = ['any', *(key for key, pattern in INGREDIENT_PATTERNS.items() if re.search(pattern, description))]
+        # Each combination must be supported by a single available dish.
+        choices.update((courses[row.category], style, ingredient) for style in styles for ingredient in ingredients)
+    return [dict(course=c, style=s, ingredient=i) for c, s, i in sorted(choices)]
+
+
 def recommendations(db, request):
     if not settings(db).enabled:
         fail('The Meal Finder is temporarily unavailable.', 503)
     if request.version != QUESTIONNAIRE_VERSION:
         fail('The questions changed. Please restart.', 409)
     answer = request.answers
-    statement = (select(Product.id, Product.name, Product.product_description)
-        .join(Category, Category.id == Product.category_id)
-        .where(Product.status == EntityStatus.ACTIVE, Product.deleted_at.is_(None),
-               Product.available.is_(True), Product.contains_alcohol.is_(False),
-               Category.status == EntityStatus.ACTIVE,
-               func.lower(func.trim(Category.category_name)).in_(COURSES[answer.course]),
-               starting_price_expression().is_not(None)))
-    if 'gluten_free' in request.restrictions:
-        statement = statement.where(Product.gluten_free.is_(True))
-    rows = db.execute(statement).all()
-    unavailable = unavailable_base_product_ids(db, [r.id for r in rows])
+    rows = available_dishes(db, COURSES[answer.course], 'gluten_free' in request.restrictions)
     ranked = []
     for row in rows:
-        if row.id in unavailable:
-            continue
         description = source_text(row.name, row.product_description)
         reasons, score = ['course'], 0
         for key, value, patterns, points in [('style', answer.style, STYLE_PATTERNS, 40), ('ingredient', answer.ingredient, INGREDIENT_PATTERNS, 30)]:

@@ -49,7 +49,7 @@ try {
     }
     if (u.pathname.endsWith('/meal-finder/config')) {
       const text = value => ({pt:value,en:value,de:value});
-      return {enabled:true,version:1,questions:[['course',['starter','tacos','main']],['style',['crispy','creamy','smoky','any']],['ingredient',['plant_protein','legumes','vegetables','any']]].map(([id,options])=>({id,label:text(id),options:options.map(id=>({id,label:text(id)}))}))};
+      return {enabled:true,version:1,gluten_free_choices:[{course:'main',style:'creamy',ingredient:'legumes'}],questions:[['course',['starter','tacos','main']],['style',['crispy','creamy','smoky','any']],['ingredient',['plant_protein','legumes','vegetables','any']]].map(([id,options])=>({id,label:text(id),options:options.map(id=>({id,label:text(id)}))}))};
     }
     if (u.pathname.endsWith('/meal-finder/recommendations')) return {best:{product:catalog[0],reasons:['course']},alternatives:[],closest:false};
     if (u.pathname.endsWith('/reservations/settings')) return {enabled:true,timezone:'Europe/Lisbon',today:'2026-11-13',last_date:'2027-12-31',min_guests:1,max_guests:12};
@@ -193,7 +193,7 @@ try {
         const callout = document.querySelector('.menu-paulo-callout');
         const action = callout.querySelector('.menu-paulo-action').getBoundingClientRect();
         const bounds = callout.getBoundingClientRect();
-        return callout.getAttribute('href') === '/meal-finder' && action.height >= 44 &&
+        return callout.hash === '#ask-paulo' && action.height >= 44 &&
           action.left >= bounds.left && action.right <= bounds.right && action.bottom <= bounds.bottom;
       })()`), `Meal Finder callout fits with a readable action at ${width}px`);
       assert(result.logo===48,`Mobile logo is readable at ${width}px`);
@@ -249,10 +249,10 @@ try {
   await click('.reservation-guest-stepper button:last-child');assert(await evaluate('document.querySelector("#reservation-guests").value==="3"'),'Guest stepper still updates party size');
   await evaluate('history.back()');await wait('!!document.querySelector(".menu-paulo-callout")','menu for Paulo');
   await evaluate('document.querySelector(".menu-paulo-callout").focus({preventScroll:true})');await key('Enter');
-  await wait('location.pathname==="/meal-finder" && !!document.querySelector(".mf-start-button")','Paulo welcome');
-  await click('.mf-start-button');
-  for (let i=0;i<3;i++){await wait('!!document.querySelector(".mf-options button")',`Paulo question ${i}`);await click('.mf-options button');await sleep(100);}
-  await wait('!!document.querySelector(".mf-match-featured")','Paulo results');assert(true,'Paulo opens from the keyboard and its three-question flow still renders a result');
+  await wait('location.pathname==="/menu" && !!document.querySelector(".mf-options button")','Paulo opens directly on the menu');
+  assert(await evaluate('document.querySelector(".mf-portrait").dataset.expression==="welcome"'),'Paulo greets the guest on the first question');
+  for (let i=0;i<4;i++){await wait('!!document.querySelector(".mf-options button")',`Paulo question ${i}`);await click('.mf-options button');await sleep(100);}
+  await wait('!!document.querySelector(".mf-match-featured")','Paulo results');assert(true,'Paulo opens from the keyboard and its four-question flow still renders a result');
   await send('Page.navigate',{url:'http://127.0.0.1:19011/menu?category=1'});await wait('!!document.querySelector(".menu-product-card")','menu language tests');
   await evaluate('window.scrollTo({top:0,behavior:"instant"})');await sleep(200);
   await click('header .language-switcher-mobile-nav .language-switcher-trigger');

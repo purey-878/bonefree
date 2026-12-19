@@ -30,16 +30,17 @@ class FinderSettings(StrictModel):
     enabled: StrictBool
 
 
-class Configuration(StrictModel):
-    version: int
-    enabled: bool
-    questions: list[Question]
-
-
 class Answers(StrictModel):
     course: Literal['starter', 'tacos', 'main']
     style: Literal['crispy', 'creamy', 'smoky', 'any']
     ingredient: Literal['plant_protein', 'legumes', 'vegetables', 'any']
+
+
+class Configuration(StrictModel):
+    version: int
+    enabled: bool
+    questions: list[Question]
+    gluten_free_choices: list[Answers]
 
 
 class RecommendationRequest(StrictModel):

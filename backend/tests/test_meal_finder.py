@@ -142,6 +142,11 @@ class MealFinderTests(unittest.TestCase):
     def test_live_prices_base_availability_and_dietary_constraints(self):
         with self.fixture.Session() as db:
             db.add(ProductPricingOption(product_id=self.ids['Chickpeas Tikka Masala'],kind='portion',label='Bowl',price=18,is_available=True,display_order=0));db.commit()
+        choices = self.client.get('/meal-finder/config').json()['gluten_free_choices']
+        self.assertEqual(choices, [
+            dict(course='main', style=style, ingredient=ingredient)
+            for style in ('any', 'creamy') for ingredient in ('any', 'legumes', 'vegetables')
+        ])
         data=self.recommend(restrictions=['gluten_free']).json()
         self.assertEqual(data['best']['product']['price'],18)
         self.assertEqual(data['best']['product']['portions'][0]['label'],'Bowl')
@@ -150,6 +155,7 @@ class MealFinderTests(unittest.TestCase):
             ingredient=Ingredient(name='Unavailable base',type=IngredientType.BASE,status=EntityStatus.ACTIVE,available=False)
             db.add(ingredient);db.flush()
             db.add(ProductIngredient(product_id=self.ids['Chickpeas Tikka Masala'],ingredient_id=ingredient.id,quantity='100g'));db.commit()
+        self.assertEqual(self.client.get('/meal-finder/config').json()['gluten_free_choices'], [])
         self.assertIsNone(self.recommend(restrictions=['gluten_free']).json()['best'])
         self.assertEqual(self.recommend(restrictions=['soy_free']).status_code,422)
 

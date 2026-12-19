@@ -5,9 +5,11 @@ import { restoreMenuPriceRange } from "../utils/menuFilters";
 import { resolvedLocale } from "../i18n";
 import { ArrowRight, CalendarDays, CakeSlice, Check, ChevronDown, CupSoda, MessageCircle, Salad, Sandwich, Search, SlidersHorizontal, Soup, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useNavigationType, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useNavigationType, useSearchParams } from "react-router-dom";
 
 import { useTranslation } from "react-i18next";
+import { Paulo } from "../components/Paulo";
+import { MealFinderContent } from "./MealFinder";
 import Navbar from "../components/Navbar";
 import { ProductCard, ProductCardSkeleton } from "../components/ui";
 import type { ProductPage } from "../services/productService";
@@ -124,7 +126,7 @@ function Menu() {
   const promotion = useReservationPromotion();
   const navigationType = useNavigationType();
   const [pageLocale, setPageLocale] = useState(locale);
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const [initialFilters] = useState(() => {
     const saved = readSavedMenuFilters();
     const hasUrlParameters = searchParams.toString().length > 0;
@@ -156,6 +158,8 @@ function Menu() {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const navigate = useNavigate();
+  const location = useLocation();
+  const choosing = location.hash === "#ask-paulo";
   const sortMenuRef = useRef<HTMLDivElement | null>(null);
   const categoryAnchorRef = useRef<HTMLDivElement | null>(null);
   const categoryListRef = useRef<HTMLDivElement | null>(null);
@@ -265,9 +269,9 @@ function Menu() {
     if (perPage !== 16) next.set("per_page", String(perPage));
     if (next.toString() !== searchParams.toString()) {
       lastWrittenSearchRef.current = next.toString();
-      setSearchParams(next, { replace: true });
+      navigate({ search: next.toString(), hash: location.hash }, { replace: true, state: location.state });
     }
-  }, [debouncedSearch, maxPrice, startPage, perPage, priceRange, searchParams, selectedCategory, setSearchParams, sortBy, specialFilter]);
+  }, [debouncedSearch, maxPrice, startPage, perPage, priceRange, searchParams, selectedCategory, navigate, location.hash, location.state, sortBy, specialFilter]);
 
   useEffect(() => {
     try {
@@ -328,7 +332,8 @@ function Menu() {
     <>
       <Navbar />
 
-      <section className="menu-page">
+      {choosing && <MealFinderContent menuUrl={location.pathname + location.search} />}
+      <section className="menu-page" hidden={choosing}>
 
         <div className="menu-floating-food-bg" aria-hidden="true">
           <span className="menu-food-float menu-food-float-salad"><Salad /></span>
@@ -345,16 +350,8 @@ function Menu() {
             <p className="menu-mobile-description">{t("menu.shortDescription")}</p>
             <Link to={reservationHref(promotion?.next_date)} className="menu-reservation-link reservation-reserve-button"><CalendarDays size={18} aria-hidden="true" />{t("menu.reserveTable")}<ReservationPromotionBadge promotion={promotion} compact /></Link>
           </div>
-          <Link to="/meal-finder" className="menu-paulo-callout">
-            <svg className="menu-paulo-character" viewBox="0 0 80 80" fill="none" aria-hidden="true" focusable="false">
-              <path d="M43 20C42 10 49 5 59 7C58 17 51 22 43 20Z" fill="#7baf4b" stroke="#164c39" strokeWidth="2.5" strokeLinejoin="round" />
-              <path d="M39 22C34 13 28 13 24 14" stroke="#164c39" strokeWidth="3" strokeLinecap="round" />
-              <path d="M66 44C66 60 54 70 38 69L23 75L25 64C15 59 11 51 12 41C13 26 25 19 41 20C57 21 67 30 66 44Z" fill="#fff8df" stroke="#164c39" strokeWidth="3" strokeLinejoin="round" />
-              <path d="M29 39V43M48 39V43" stroke="#164c39" strokeWidth="4" strokeLinecap="round" />
-              <path d="M30 51C35 58 44 58 49 50" stroke="#164c39" strokeWidth="3" strokeLinecap="round" />
-              <circle cx="23" cy="48" r="4" fill="#e7aa7b" opacity=".65" /><circle cx="55" cy="48" r="4" fill="#e7aa7b" opacity=".65" />
-              <path d="M70 19V27M66 23H74" stroke="#164c39" strokeWidth="2.5" strokeLinecap="round" />
-            </svg>
+          <Link to={location.search + "#ask-paulo"} className="menu-paulo-callout">
+            <Paulo className="menu-paulo-character" expression="welcome" />
             <span className="menu-paulo-prompt">{t("menu.finderPrompt")}</span>
             <span className="menu-paulo-description">{t("menu.finderDescription")}</span>
             <span className="menu-paulo-action"><MessageCircle size={18} aria-hidden="true" />{t("menu.finderAction")}<ArrowRight size={17} aria-hidden="true" /></span>

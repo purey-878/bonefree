@@ -1047,6 +1047,10 @@ export type Configuration = {
      */
     enabled: boolean;
     /**
+     * Gluten Free Choices
+     */
+    gluten_free_choices: Array<Answers>;
+    /**
      * Questions
      */
     questions: Array<Question>;

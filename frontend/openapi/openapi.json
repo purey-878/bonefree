@@ -1750,6 +1750,13 @@
             "title": "Enabled",
             "type": "boolean"
           },
+          "gluten_free_choices": {
+            "items": {
+              "$ref": "#/components/schemas/Answers"
+            },
+            "title": "Gluten Free Choices",
+            "type": "array"
+          },
           "questions": {
             "items": {
               "$ref": "#/components/schemas/Question"
@@ -1765,7 +1772,8 @@
         "required": [
           "version",
           "enabled",
-          "questions"
+          "questions",
+          "gluten_free_choices"
         ],
         "title": "Configuration",
         "type": "object"

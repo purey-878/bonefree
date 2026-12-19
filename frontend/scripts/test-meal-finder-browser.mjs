@@ -54,18 +54,23 @@ try{
  await send('Page.addScriptToEvaluateOnNewDocument',{source:"localStorage.setItem('bonefree_locale','en-GB');localStorage.setItem('admin_token','admin-smoke-token');localStorage.setItem('admin_role','owner')"});
  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
  await send('Page.navigate',{url:'http://127.0.0.1:19111/meal-finder'});
- await wait('!!document.querySelector(".mf-welcome button")','landing');
+ await wait('!!document.querySelector(".mf-options button")','landing');
  assert(await evaluate('document.querySelectorAll("h1").length===1'),'Single H1 and live landing');
  assert(!calls.some(p=>/^\/products/.test(p)),'No browser catalog download');
- assert(await evaluate('document.querySelector(".mf-start-button").getBoundingClientRect().height>=70'),'Start quiz uses a prominent large primary button');
  for(const width of [320,390,768,1440]) {
   await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<768});
-  assert(await evaluate('document.documentElement.scrollWidth<=innerWidth'),`${width}px welcome has no horizontal overflow`);
-  if(width===390 || width===1440)await capture(`welcome-${width}.png`);
+  assert(await evaluate('document.documentElement.scrollWidth<=innerWidth'),`${width}px dietary question has no horizontal overflow`);
+  if(width===320 || width===390 || width===1440)await capture(`dietary-${width}.png`);
  }
  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
- assert(await evaluate('document.querySelector(".mf-welcome button").getBoundingClientRect().bottom<=innerHeight'),'Mobile start button is visible without scrolling');
- await click('.mf-welcome button');await wait('document.activeElement.id==="mf-question"','course focus');
+ assert(await evaluate('document.querySelector(".mf-options button").getBoundingClientRect().bottom<=innerHeight'),'First choice is visible without scrolling');
+ async function dietaryStep() {
+  await wait('document.querySelector("#mf-question")?.textContent.includes("gluten-free")','gluten-free question');
+ }
+ await dietaryStep();
+ assert(await evaluate('document.querySelectorAll(".mf-options button").length===2 && !document.querySelector(".mf-options [aria-pressed=true]")'),'Dietary step has two choices with no default');
+ await click('.mf-options button:last-child');
+ await wait('document.querySelector("#mf-question")?.textContent.includes("eat")','course focus');
  assert(await evaluate('document.querySelectorAll(".mf-options button").length===3'),'Course choices are only starters, tacos and mains');
  await evaluate('document.querySelectorAll(".mf-options button")[1].focus()');
  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r',unmodifiedText:'\r'});
@@ -132,8 +137,9 @@ try{
  await evaluate('history.back()');await wait('!!document.querySelector(".mf-best article")','return');
  assert(await evaluate('document.querySelector(".mf-best").textContent.includes("Tikka")'),'Back from product retains fixed quiz answers');
  async function newQuiz(course,style,ingredient){
-  await clickText('Start again');await wait('!!document.querySelector(".mf-welcome button")','restart');
-  await click('.mf-welcome button');await wait('document.querySelector("#mf-question")?.textContent.includes("eat")','course');
+  await clickText('Start again');await wait('!!document.querySelector(".mf-options button")','restart');
+  await dietaryStep();await click('.mf-options button:last-child');
+  await wait('document.querySelector("#mf-question")?.textContent.includes("eat")','course');
   await click(`.mf-options button:nth-child(${course})`);await wait('document.querySelector("#mf-question")?.textContent.includes("style")','style');
   await click(`.mf-options button:nth-child(${style})`);await wait('document.querySelector("#mf-question")?.textContent.includes("ingredients")','ingredient');
   await click(`.mf-options button:nth-child(${ingredient})`);await wait('!!document.querySelector(".mf-best article")','new results');
@@ -143,26 +149,29 @@ try{
  assert(await evaluate('document.querySelectorAll(".mf-match article").length>0 && [...document.querySelectorAll(".mf-match article")].every(e=>e.textContent.toLowerCase().includes("tacos"))'),'Taco results stay in the chosen course');
  await newQuiz(1,1,1);
  assert(await evaluate('document.querySelector(".mf-best").textContent.includes("Vegan Momos")'),'Crispy starter with plant protein selects Momos');
- await clickText('Start again');await wait('!!document.querySelector(".mf-welcome button")','dietary restart');
- assert(await evaluate('document.querySelector(".mf-dietary legend").textContent.includes("Do you need gluten-free") && !document.querySelector("details.mf-dietary")'),'Gluten-free Yes/No question is visible without expanding a disclosure');
- await click('.mf-dietary input[value=yes]');
- await click('.mf-welcome button');await wait('document.querySelector("#mf-question")?.textContent.includes("eat")','dietary course');
- assert(await evaluate('document.querySelector(".mf-dietary input[value=yes]").checked'),'Gluten-free selection persists when the quiz starts');
- await click('.mf-options button:nth-child(2)');await wait('document.querySelector("#mf-question")?.textContent.includes("style")','dietary style');
- await click('.mf-options button:nth-child(3)');await wait('document.querySelector("#mf-question")?.textContent.includes("ingredients")','dietary ingredients');
- await click('.mf-options button:nth-child(2)');await wait('document.querySelector(".mf-results .mf-state")?.textContent.includes("No suitable dishes")','strict dietary empty');
- assert(await evaluate('!document.querySelector(".mf-best article")'),'Gluten-free Yes excludes unlabelled tacos rather than relaxing the filter');
- await clickText('Back');await wait('!!document.querySelector(".mf-dietary input[value=yes]")','edit dietary');
- assert(await evaluate('document.querySelector(".mf-dietary input[value=yes]").checked'),'Back retains the gluten-free choice');
- await click('.mf-dietary input[value=no]');await click('.mf-options button:nth-child(2)');await wait('!!document.querySelector(".mf-best article")','unrestricted tacos');
- assert(await evaluate('document.querySelector(".mf-best").textContent.includes("Lentil Taco")'),'Choosing No removes the dietary restriction on the next recommendation');
+ await clickText('Start again');await dietaryStep();
+ await click('.mf-options button:first-child');
+ await wait('document.querySelector("#mf-question")?.textContent.includes("eat")','filtered courses');
+ assert(await evaluate('document.querySelector(".mf-options").textContent==="Mains"'),'Only courses with available gluten-free dishes are offered');
+ await clickText('Back');await dietaryStep();
+ assert(await evaluate('document.querySelector(".mf-options button:first-child").getAttribute("aria-pressed")==="true"'),'Back retains the gluten-free choice');
+ await click('.mf-options button:last-child');
+ await wait('document.querySelectorAll(".mf-options button").length===3','all courses restored');
+ await clickText('Back');await dietaryStep();await click('.mf-options button:first-child');
+ await wait('document.querySelectorAll(".mf-options button").length===1','filtered course');
+ await click('.mf-options button');await wait('document.querySelector("#mf-question")?.textContent.includes("style")','filtered style');
+ assert(await evaluate('document.querySelectorAll(".mf-options button").length===2 && document.querySelector(".mf-options").textContent.includes("Creamy")'),'Only matching styles and Surprise me remain');
+ await click('.mf-options button');await wait('document.querySelector("#mf-question")?.textContent.includes("ingredients")','filtered ingredients');
+ assert(await evaluate('!document.querySelector(".mf-options").textContent.includes("Tofu")'),'Ingredient choices match the selected style');
+ await click('.mf-options button');await wait('!!document.querySelector(".mf-best article")','filtered result');
+ assert(await evaluate('document.querySelector(".mf-best").textContent.includes("Tikka") && !document.querySelector(".mf-grid article")'),'Only gluten-free recommendations are returned');
  await send('Page.navigate',{url:'http://127.0.0.1:19111/admin/dashboard?tab=meal-finder'});
  await wait('!!document.querySelector(".mf-admin input[role=switch]")','admin switch');
  assert(await evaluate('document.querySelectorAll(".mf-admin input").length===1 && !document.querySelector(".mf-admin fieldset,.mf-admin select,.mf-admin textarea")'),'Admin contains only the feature switch, with no question/product/baseline editors');
  await click('.mf-admin input[role=switch]');await wait('document.querySelector(".mf-admin input[role=switch]").checked===false && !document.querySelector(".mf-admin input[role=switch]").disabled','disabled save');
  assert((await configuration()).enabled===false,'Admin switch persists OFF');
  await send('Page.navigate',{url:'http://127.0.0.1:19111/meal-finder'});await wait('document.querySelector(".meal-finder")?.textContent.includes("taking a break")','public disabled');
- assert(await evaluate('!document.querySelector(".mf-welcome")'),'Public finder respects the OFF switch');
+ assert(await evaluate('!document.querySelector(".mf-options")'),'Public finder respects the OFF switch');
  await send('Page.navigate',{url:'http://127.0.0.1:19111/admin/dashboard?tab=meal-finder'});await wait('!!document.querySelector(".mf-admin input[role=switch]")','admin return');
  await click('.mf-admin input[role=switch]');await wait('document.querySelector(".mf-admin input[role=switch]").checked===true && !document.querySelector(".mf-admin input[role=switch]").disabled','enabled save');
  assert((await configuration()).enabled===true,'Admin switch persists ON');
