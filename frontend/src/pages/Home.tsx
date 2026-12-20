@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import styled, { keyframes } from "styled-components";
-import { homeAction, homeCard, homeHeading, homeKicker } from "../components/homeStyles";
+import { homeCard, homeHeading, homeKicker } from "../components/homeStyles";
 
 import Navbar from "../components/Navbar";
 import WaveBorder from "../components/WaveBorder";
@@ -539,20 +539,14 @@ const HeroEventsLink = styled(Link)`
   @media (max-width: 767px) { margin-top: 0; }
 `;
 
-const PrimaryCta = styled(Link)`
-  ${homeAction}
+const PrimaryCta = styled(Link).attrs({ className: 'bf-action' })`
   box-sizing: border-box;
   min-height: 44px;
   padding: 10px 16px;
   font-size: .83rem;
 `;
 
-const SecondaryCta = styled(PrimaryCta)`
-  border-radius: 15px 15px 5px 15px;
-  background: #fff8e8;
-  color: #285442;
-  &:hover { background: #f2edcf; color: #285442; }
-`;
+const SecondaryCta = styled(PrimaryCta).attrs({ className: 'bf-action--secondary' })``;
 
 const CarouselDots = styled.div`
   display: flex;
@@ -665,7 +659,6 @@ const PopularCarousel = styled.div`
   .product-card-media::before { display: none; }
   .product-card-body { min-width: 0; }
   .product-card-body h3 { color: #294b3e; font-size: 1.15rem; }
-  .product-card-body a { ${homeAction} min-height: 40px; padding: 8px 10px; font-size: .7rem; background: var(--home-paper); }
 
   @media (max-width: 1000px) {
     grid-template-columns: none;

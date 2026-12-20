@@ -15,6 +15,6 @@ export default function Privacy() {
     <h2>{t('privacy.externalTitle')}</h2><p>{t('privacy.external')}</p>
     <h2>{reservationText('privacyTitle')}</h2><p>{reservationText('privacy')}</p>
     <h2>{t('privacy.controlTitle')}</h2><p>{t('privacy.control')}</p>
-    <p><Link to="/contact">{t('privacy.contact')}</Link></p>
+    <p><Link className="bf-action bf-action--secondary" to="/contact">{t('privacy.contact')}</Link></p>
   </main></>;
 }

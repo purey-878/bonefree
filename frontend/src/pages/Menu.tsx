@@ -348,13 +348,13 @@ function Menu() {
             <p className="menu-eyebrow"><Sparkles size={14} aria-hidden="true" />{t("menu.eyebrow")}</p>
             <h1><span className="menu-title-desktop">{t("menu.title")}</span><span className="menu-title-mobile">{t("menu.eyebrow")}</span></h1>
             <p className="menu-mobile-description">{t("menu.shortDescription")}</p>
-            <Link to={reservationHref(promotion?.next_date)} className="menu-reservation-link reservation-reserve-button"><CalendarDays size={18} aria-hidden="true" />{t("menu.reserveTable")}<ReservationPromotionBadge promotion={promotion} compact /></Link>
+            <Link to={reservationHref(promotion?.next_date)} className="menu-reservation-link bf-action reservation-reserve-button"><CalendarDays size={18} aria-hidden="true" />{t("menu.reserveTable")}<ReservationPromotionBadge promotion={promotion} compact /></Link>
           </div>
           <Link to={location.search + "#ask-paulo"} className="menu-paulo-callout">
             <Paulo className="menu-paulo-character" expression="welcome" />
             <span className="menu-paulo-prompt">{t("menu.finderPrompt")}</span>
             <span className="menu-paulo-description">{t("menu.finderDescription")}</span>
-            <span className="menu-paulo-action"><MessageCircle size={18} aria-hidden="true" />{t("menu.finderAction")}<ArrowRight size={17} aria-hidden="true" /></span>
+            <span className="menu-paulo-action bf-action bf-action--green"><MessageCircle size={18} aria-hidden="true" />{t("menu.finderAction")}<ArrowRight size={17} aria-hidden="true" /></span>
           </Link>
         </header>
 
@@ -501,7 +501,7 @@ function Menu() {
                 </div>
 
                 <button
-                  className="menu-reset-button  fw-bold"
+                  className="menu-reset-button bf-action bf-action--secondary bf-action--compact"
                   type="button"
                   onClick={handleResetFilters}
                 >
@@ -574,7 +574,7 @@ function Menu() {
                     <span>{t("menu.noResults")}</span>
                     <h2>{t("menu.noResultsTitle")}</h2>
                     <p>{t("menu.noResultsText")}</p>
-                    <button type="button" onClick={handleResetFilters}>
+                    <button className="bf-action" type="button" onClick={handleResetFilters}>
                       {t("menu.resetFilters")}
                     </button>
                   </div>
@@ -589,8 +589,8 @@ function Menu() {
               </p>
               {errorMessage ? <div role="alert">
                 <p>{t("menu.loadError")}</p>
-                <button type="button" onClick={loadMore}>{t("menu.retry")}</button>
-              </div> : !loading && hasMore && result ? <button type="button" onClick={loadMore}>{t("menu.loadMore")}</button> : null}
+                <button className="bf-action" type="button" onClick={loadMore}>{t("menu.retry")}</button>
+              </div> : !loading && hasMore && result ? <button className="bf-action" type="button" onClick={loadMore}>{t("menu.loadMore")}</button> : null}
             </div>
           </div>
         </div>

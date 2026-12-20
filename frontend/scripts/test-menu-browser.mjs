@@ -56,8 +56,12 @@ try {
     if (u.pathname.endsWith('/reservations/availability')) return {slots:[{time:'18:00',available:true}]};
     if (u.pathname.endsWith('/theme')) return { theme_id: 'normal', colors: {}, decoration_enabled: true, decoration_intensity: 2, custom_decorations: [], config: { id: 'normal', name: 'Bonefree', colors: { primary: '#7BAF4B', accent: '#FDCD43', secondary: '#076050', background: '#f8faf6', surface: '#ffffff', text: '#17211d', text_muted: '#65746c', border: '#dfe8dc', price_highlight: '#b42318' }, background: { type: 'solid', value: '#f8faf6' }, decorations: [], ui: { border_radius: '8px', button_style: 'rounded', card_shadow: '0 18px 48px rgba(23,33,29,.1)' } } };
     if (u.pathname.endsWith('/company-details')) return { brand_name: 'Bonefree', description: 'Vegan restaurant', address: 'Caparica', phone: '', email: '' };
-    if (u.pathname.endsWith('/social-media')) return { links: [] };
-    if (u.pathname.endsWith('/events')) return { events: [] };
+    if (u.pathname.endsWith('/social-media')) return { links: [{platform:'instagram', label:'Instagram', href:'https://instagram.com/example', enabled:true}] };
+    if (u.pathname.endsWith('/events')) return { events: Array.from({length: 3}, (_, index) => ({
+      id: String(index), title: 'Live music', enabled: true, date: '2099-12-19',
+      start_time: '18:30', end_time: '20:00', image_url: '/assets/images/about-us-3.jpg',
+      website_url: 'https://example.com', instagram_url: 'https://instagram.com/example',
+    })) };
     if (u.pathname.endsWith('/chef-special')) return { product_id: null };
     return {};
   }
@@ -273,9 +277,39 @@ try {
   assert(await evaluate('document.activeElement.matches("header button[aria-controls=mobile-navigation]") && !document.getElementById("root").inert && document.body.style.overflow!=="hidden"'),'Closing the drawer restores focus and background interaction');
   await click(opener);await wait('!!document.querySelector("#mobile-navigation")','drawer reopens');await click('#mobile-navigation a[href="/contact"]');
   await wait('location.pathname==="/contact" && !document.querySelector("#mobile-navigation")','drawer contact navigation');assert(true,'Mobile drawer links navigate and close reliably');
+  for (const [page, selector, minimum] of [
+    ['contact', '.contact-hero a, main section .bf-action', 5],
+    ['events', '.events-hero a, .event-card .bf-action, #event-list button.bf-action', 6],
+  ]) {
+    if (page === 'events') await send('Page.navigate', {url: 'http://127.0.0.1:19011/events'});
+    await wait(`document.querySelectorAll('${selector}').length >= ${minimum}`, page + ' actions');
+    for (const width of [320, 390, 768, 1440]) {
+      await send('Emulation.setDeviceMetricsOverride', {width, height: 844, deviceScaleFactor: 1, mobile: width < 768});
+      await evaluate('document.fonts.ready.then(() => true)');
+      await sleep(180);
+      const issues = await evaluate(`[...document.querySelectorAll('${selector}')].filter(el => {
+        const box = el.getBoundingClientRect(), style = getComputedStyle(el);
+        return box.left < 0 || box.right > innerWidth || box.height < 44 || el.scrollWidth > el.clientWidth + 1 ||
+          style.boxShadow === 'none' || style.borderWidth !== '1px';
+      }).map(el => el.textContent)`);
+      assert(!issues.length, `${page} actions fit and have raised edges at ${width}px ${issues.join(', ')}`);
+      if (width === 390 || width === 1440) {
+        const shot = await send('Page.captureScreenshot', {format: 'png'});
+        fs.writeFileSync(path.join(output, `${page}-${width}.png`), Buffer.from(shot.data, 'base64'));
+      }
+    }
+  }
+  const plainLinks = selector => evaluate(`[...document.querySelectorAll('${selector}')].filter(link => {
+    const style = getComputedStyle(link);
+    return link.href && style.backgroundColor === 'rgba(0, 0, 0, 0)' && style.borderWidth === '0px' && style.boxShadow === 'none';
+  }).length`);
+  assert(await plainLinks('.event-text-link') === 5, 'Instagram and restaurant directions are plain links on both cards and the visit banner');
+  await click('#event-list button.bf-action');
+  await wait('document.querySelectorAll(".event-card").length===3', 'show more events');
   await send('Page.navigate',{url:'http://127.0.0.1:19011/menu'});await wait('!!document.querySelector(".menu-product-card")','final menu');
   await send('Emulation.setDeviceMetricsOverride',{width:375,height:844,deviceScaleFactor:1,mobile:true});await sleep(200);await evaluate('window.scrollTo({top:0,behavior:"instant"})');
   await send('Page.captureScreenshot',{format:'png'}).then(r=>fs.writeFileSync(path.join(output,'mobile-refined.png'),Buffer.from(r.data,'base64')));
+  assert(await plainLinks('.bf-footer-socials a[data-platform=instagram]') === 1, 'Menu Instagram is a plain link');
   fs.writeFileSync(path.join(output,'measurements.json'),JSON.stringify(measurements,null,2));
   await evaluate("history.pushState({},'', '/admin/login');dispatchEvent(new PopStateEvent('popstate'))");
   await wait(`document.querySelector('meta[name="robots"]')?.content.includes("noindex") && window.__agentTools?.size===0`, 'private route cleanup');

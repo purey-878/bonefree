@@ -111,7 +111,7 @@ export default function ReservationPass({ pass, token, onUpdate }: { pass: PassR
         <h2 id="reservation-cancel-title">{t('cancelTitle')}</h2>
         <p>{t('cancelQuestion', { date, time: pass.time })}</p>
         <div className="reservation-actions">
-          <button ref={keepButton} type="button" disabled={cancelBusy} onClick={() => { setConfirmingCancellation(false); setCancelError(''); requestAnimationFrame(() => cancelButton.current?.focus()); }}>{t('keepReservation')}</button>
+          <button className="bf-action bf-action--secondary" ref={keepButton} type="button" disabled={cancelBusy} onClick={() => { setConfirmingCancellation(false); setCancelError(''); requestAnimationFrame(() => cancelButton.current?.focus()); }}>{t('keepReservation')}</button>
           <button type="button" className="reservation-cancel-confirm" disabled={cancelBusy} onClick={() => { void cancel(); }}>{cancelBusy ? t('cancelling') : t('confirmCancellation')}</button>
         </div>
       </div> : <button ref={cancelButton} type="button" className="reservation-cancel-open" aria-expanded={confirmingCancellation} aria-controls="reservation-cancel-confirmation" onClick={() => { setConfirmingCancellation(true); setCancelError(''); }}><CalendarX2 size={15} strokeWidth={1.6} aria-hidden="true" />{t('cancelReservation')}</button> : active && <p>{t('cancellationUnavailable')} <Link to="/contact">{t('contact')}</Link></p>}
@@ -119,9 +119,9 @@ export default function ReservationPass({ pass, token, onUpdate }: { pass: PassR
     </section>}
     <section className="reservation-pass-actions" aria-label={t('savePass')}>
       <h2>{t('savePass')}</h2>
-      <button type="button" className="reservation-primary" onClick={() => { void download(); }} disabled={busy || cancelBusy}><Download size={19} aria-hidden="true" />{busy ? t('loading') : t('download')}</button>
+      <button type="button" className="reservation-primary bf-action" onClick={() => { void download(); }} disabled={busy || cancelBusy}><Download size={19} aria-hidden="true" />{busy ? t('loading') : t('download')}</button>
       <div className="reservation-private-link">
-        <button type="button" onClick={() => { void copy(); }} aria-describedby="reservation-private-link-note"><Copy size={16} aria-hidden="true" />{t('copyPrivateLink')}</button>
+        <button className="bf-action bf-action--secondary" type="button" onClick={() => { void copy(); }} aria-describedby="reservation-private-link-note"><Copy size={16} aria-hidden="true" />{t('copyPrivateLink')}</button>
         <p id="reservation-private-link-note">{t('privateLinkNote')}</p>
       </div>
       <p className="reservation-save-feedback" role="status" aria-live="polite">{message}</p>

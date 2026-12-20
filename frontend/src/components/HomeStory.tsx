@@ -2,7 +2,7 @@ import { ArrowUpRight, CalendarDays, Heart, Leaf, Music2, Users, UtensilsCrossed
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
-import { homeAction, homeCard, homeHeading, homeKicker } from './homeStyles';
+import { homeCard, homeHeading, homeKicker } from './homeStyles';
 
 const experiences = [{ name: 'events', Icon: CalendarDays }, { name: 'music', Icon: Music2 }, { name: 'flavours', Icon: UtensilsCrossed }, { name: 'community', Icon: Users }] as const;
 
@@ -11,7 +11,7 @@ export default function HomeStory() {
   return <Section>
     <Story aria-labelledby="home-story-title">
       <div className="home-story-photo"><img src="/assets/images/about-us-photo-1.webp" alt={t('about.heroAlt')} loading="lazy" /></div>
-      <div><span><Leaf size={14} aria-hidden="true" />{t('home.storyTitle')}</span><h2 id="home-story-title">{t('home.storySubtitle')}</h2><p>{t('home.storyText')}</p><Link to="/about">{t('home.storyLink')}<ArrowUpRight size={18} aria-hidden="true" /></Link></div>
+      <div><span><Leaf size={14} aria-hidden="true" />{t('home.storyTitle')}</span><h2 id="home-story-title">{t('home.storySubtitle')}</h2><p>{t('home.storyText')}</p><Link className="bf-action bf-action--secondary" to="/about">{t('home.storyLink')}<ArrowUpRight size={18} aria-hidden="true" /></Link></div>
     </Story>
     <Experiences>{experiences.map(({ name, Icon }) => <article key={name}><Icon size={24} aria-hidden="true" /><h3>{t(`home.experiences.${name}Title`)}</h3><p>{t(`home.experiences.${name}Text`)}</p></article>)}</Experiences>
     <Guests aria-labelledby="home-guests-title"><Waves className="guests-doodle" aria-hidden="true" /><Heart size={28} aria-hidden="true" /><h2 id="home-guests-title">{t('home.reviewsTitle')}</h2><p>{t('home.reviewsText')}</p></Guests>
@@ -38,7 +38,7 @@ const Story = styled.section`
   span { ${homeKicker} }
   h2 { ${homeHeading} margin: 16px 0; }
   p { font-size: .94rem; }
-  a { ${homeAction} margin-top: 12px; background: var(--home-paper); }
+  a { margin-top: 12px; }
   @media (max-width: 750px) { grid-template-columns: 1fr; img { height: 260px; } }
 `;
 const Experiences = styled.div`

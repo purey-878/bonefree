@@ -17,7 +17,7 @@ export default function Contact() {
     <Hero className="contact-hero">
       <Doodles aria-hidden="true"><Sun /><Waves /><Sunrise /></Doodles>
       <HeroInner>
-        <HeroCopy><Kicker><Sun size={20} aria-hidden="true" />{t('contact.location')}</Kicker><h1>{t('contact.heroTitle')}</h1><p>{t('contact.heroDescription')}</p><HeroActions><Action href={mapsUrl} target="_blank" rel="noopener noreferrer"><Route size={19} aria-hidden="true" />{t('contact.directions')}<ArrowUpRight size={18} aria-hidden="true" /></Action><HeroLink to="/reservations">{t('home.reserveTable')}<ArrowUpRight size={18} aria-hidden="true" /></HeroLink></HeroActions></HeroCopy>
+        <HeroCopy><Kicker><Sun size={20} aria-hidden="true" />{t('contact.location')}</Kicker><h1>{t('contact.heroTitle')}</h1><p>{t('contact.heroDescription')}</p><HeroActions><DirectionsButton href={mapsUrl} target="_blank" rel="noopener noreferrer"><Route size={19} aria-hidden="true" />{t('contact.directions')}<ArrowUpRight size={18} aria-hidden="true" /></DirectionsButton><HeroLink to="/reservations">{t('home.reserveTable')}<ArrowUpRight size={18} aria-hidden="true" /></HeroLink></HeroActions></HeroCopy>
         <HeroPhoto><img src="/assets/images/contact-us-image.jpg" alt={t('contact.restaurantAlt')} fetchPriority="high" /><figcaption><MapPin size={16} aria-hidden="true" />Costa da Caparica</figcaption><SunSeal aria-hidden="true"><Sun size={51} strokeWidth={1.6} /></SunSeal></HeroPhoto>
       </HeroInner>
       <HeroSunrise viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -53,7 +53,7 @@ export default function Contact() {
         </MapFrame>
       </MapSection>
 
-      <Visit><VisitCopy><Kicker><Sunrise size={19} aria-hidden="true" />{t('contact.hungry')}</Kicker><h2>{t('contact.featureTitle')}</h2><Link to="/reservations">{t('home.reserveTable')}<ArrowUpRight size={19} aria-hidden="true" /></Link><Sun aria-hidden="true" className="visit-sun" /></VisitCopy><img src="/assets/images/banner-menu.jpeg" alt={t('contact.tableAlt')} loading="lazy" /></Visit>
+      <Visit><VisitCopy><Kicker><Sunrise size={19} aria-hidden="true" />{t('contact.hungry')}</Kicker><h2>{t('contact.featureTitle')}</h2><Link className="bf-action bf-action--green" to="/reservations">{t('home.reserveTable')}<ArrowUpRight size={19} aria-hidden="true" /></Link><Sun aria-hidden="true" className="visit-sun" /></VisitCopy><img src="/assets/images/banner-menu.jpeg" alt={t('contact.tableAlt')} loading="lazy" /></Visit>
     </Content>
   </Page>;
 }
@@ -67,7 +67,7 @@ const Page = styled.main`
   color: var(--contact-ink);
   h1, h2, h3 { font-weight: var(--font-weight-heading, 900); letter-spacing: -.035em; }
   h2 { font-size: clamp(2rem, 3.5vw, 3.2rem); line-height: 1.12; }
-  a:focus-visible, button:focus-visible { outline: 3px solid #9b6515; outline-offset: 5px; }
+  a:not(.bf-action):focus-visible, button:not(.bf-action):focus-visible { outline: 3px solid #9b6515; outline-offset: 5px; }
 `;
 const Hero = styled.section`
   position: relative;
@@ -103,24 +103,16 @@ const HeroCopy = styled.div`
   @media (max-width: 640px) { h1 { font-size: clamp(2.5rem, 10.6vw, 3.9rem); } p { font-size: .94rem; } }
 `;
 const Kicker = styled.span`display: inline-flex; align-items: center; gap: 9px; font-size: .78rem; font-weight: 700; line-height: 1.5; svg { flex-shrink: 0; }`;
-const HeroActions = styled.div`display: flex; align-items: center; flex-wrap: wrap; gap: 22px; margin-top: 30px;`;
-const Action = styled.a`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  max-width: 100%;
-  padding: 15px 22px;
-  border-radius: 18px;
-  background: var(--contact-ink);
-  color: #fff9e8;
-  font-size: .86rem;
-  font-weight: 800;
-  text-decoration: none;
-  svg { flex-shrink: 0; }
-  &:hover { color: #fff9e8; background: #614a25; transform: translateY(-2px); }
+const HeroActions = styled.div`display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 30px; @media (max-width: 480px) { > a { width: 100%; } }`;
+const DirectionsButton = styled.a.attrs({ className: 'bf-action' })`
+  --action-fill: #000;
+  --action-hover: #222;
+  --action-ink: #fff;
+  --action-edge: #fff;
+  border-color: #000;
 `;
-const HeroLink = styled(Link)`display: inline-flex; align-items: center; gap: 9px; padding-block: 12px; color: var(--contact-ink); font-weight: 700; font-size: .86rem; text-decoration: none; &:hover { color: var(--contact-ink); text-decoration: underline; }`;
+const Action = styled.a.attrs({ className: 'bf-action bf-action--green' })``;
+const HeroLink = styled(Link).attrs({ className: 'bf-action bf-action--secondary' })``;
 const HeroPhoto = styled.figure`
   position: relative;
   margin: 0 10px;
@@ -176,7 +168,8 @@ const DetailCard = styled.article`
   min-width: 0;
   padding: 27px;
   border: 1px solid #eadfbd;
-  border-radius: 27px;
+  border-radius: 27px 27px 27px 8px;
+  box-shadow: 0 4px 0 #eadfbd;
   background: #fffefa;
   h2 { font-size: .84rem; margin: 23px 0 14px; color: var(--contact-muted); letter-spacing: 0; font-weight: 600; }
   .contact-value { white-space: pre-line; display: block; margin: 0; color: var(--contact-ink); font-size: 1.02rem; line-height: 1.65; font-weight: 700; text-decoration: none; overflow-wrap: anywhere; }
@@ -187,7 +180,7 @@ const DetailCard = styled.article`
   .contact-email { font-size: .91rem; }
   &:first-child { background: #fff4d0; }
 `;
-const CardIcon = styled.div`display: grid; place-items: center; width: 53px; height: 53px; border-radius: 18px; background: #ffedb4; color: #94651b;`;
+const CardIcon = styled.div`display: grid; place-items: center; width: 53px; height: 53px; border-radius: 18px 18px 6px 18px; transform: rotate(-5deg); background: #ffedb4; color: #94651b;`;
 const MapSection = styled.section`
   display: grid;
   grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
@@ -243,21 +236,7 @@ const MapIcon = styled.div`
   transform: rotate(-7deg);
   > svg + svg { position: absolute; top: -11px; right: -14px; width: 37px; height: 37px; padding: 6px; border-radius: 50%; background: #fffaf0; }
 `;
-const LoadMap = styled.button`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 14px 21px;
-  border: 0;
-  border-radius: 17px;
-  background: var(--contact-ink);
-  color: #fff9e8;
-  font-size: .86rem;
-  font-weight: 700;
-  cursor: pointer;
-  &:hover { background: #614a25; }
-`;
+const LoadMap = styled.button.attrs({ className: 'bf-action bf-action--green' })``;
 const Visit = styled.section`
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
@@ -273,7 +252,5 @@ const VisitCopy = styled.div`
   overflow: hidden;
   padding: clamp(28px, 4.5vw, 55px);
   h2 { color: var(--contact-ink); font-size: clamp(2rem, 3.2vw, 3rem); margin: 20px 0 28px; }
-  > a { display: inline-flex; align-items: center; gap: 16px; padding: 15px 22px; border-radius: 18px; background: var(--contact-ink); color: #fff9e8; text-decoration: none; font-size: .86rem; font-weight: 800; }
-  > a:hover { background: #614a25; }
   .visit-sun { position: absolute; z-index: -1; right: -55px; bottom: -80px; width: 260px; height: 260px; color: #a77112; opacity: .12; stroke-width: 1; }
 `;

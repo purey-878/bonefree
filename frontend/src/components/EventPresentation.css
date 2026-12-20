@@ -24,7 +24,18 @@
 .event-photo-doodle { width: 68px; height: 68px; left: 6px; bottom: 8px; transform: rotate(-15deg); }
 .event-photo-sparkle { width: 52px; height: 52px; top: 8px; left: 10px; }
 .event-useful-links { display: flex; flex-wrap: wrap; gap: 14px; margin: 24px 0 20px; }
-.event-useful-links > a { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 12px 20px; border: 1px solid var(--glass-border); border-radius: 16px; background: color-mix(in srgb, var(--brand-accent) 14%, var(--glass-bg-strong)); color: var(--brand-secondary); font-size: .78rem; font-weight: 700; text-decoration: none; }
-.event-useful-links > a:hover { background: color-mix(in srgb, var(--brand-accent) 30%, var(--glass-bg-strong)); }
-.event-useful-links > a:focus-visible { outline: 3px solid var(--brand-secondary); outline-offset: 4px; }
-.event-useful-links > a > svg { flex-shrink: 0; }
+.event-text-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  max-width: 100%;
+  color: inherit;
+  font-size: .86rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.event-text-link:hover { color: inherit; text-decoration-thickness: 2px; }
+.event-text-link svg { flex-shrink: 0; }

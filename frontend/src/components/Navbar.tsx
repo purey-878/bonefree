@@ -226,38 +226,13 @@ const PillLink = styled(Link) <{ $active: boolean }>`
   }
 `;
 
-const ReservationLink = styled(PillLink)`
+const ReservationLink = styled(Link).attrs({ className: 'bf-action' })`
   .reservation-promo-badge { background: #076050; color: #fff8e8; box-shadow: none; }
-
-  gap: .5rem;
+  white-space: nowrap;
   min-height: 42px;
-  border-radius: 18px 18px 18px 6px;
-  background: var(--brand-accent, #fdcd43);
-  border: 1px solid rgba(96, 74, 13, .14);
-  color: #263c22;
-  box-shadow: 0 3px 0 #cda82e;
-  transform: rotate(-2deg);
-
-  svg { flex-shrink: 0; transition: transform 180ms ease; }
-
-  &:hover {
-    background: color-mix(in srgb, var(--brand-accent, #fdcd43) 85%, white);
-    border-color: rgba(96, 74, 13, .14);
-    color: #263c22;
-    transform: rotate(1deg) translateY(-2px);
-    box-shadow: 0 5px 0 #cda82e;
-  }
-  &:hover svg { transform: rotate(12deg); }
-  &:active { transform: rotate(0deg) translateY(2px); box-shadow: 0 1px 0 #cda82e; }
-  &:focus-visible { outline: 3px solid var(--brand-main); outline-offset: 4px; }
-
+  padding: 9px 14px;
+  @media (max-width: 1439px) { padding-inline: 9px; font-size: .82rem; }
   @media (max-width: 1279px) { display: none; }
-  @media (prefers-reduced-motion: reduce) {
-    &, svg { transition: none; }
-    &:hover { transform: rotate(-2deg); }
-    &:hover svg { transform: none; }
-    &:active { transform: rotate(-2deg); }
-  }
 `;
 
 const NavActions = styled.div`
@@ -512,7 +487,7 @@ const DrawerActions = styled.div`
   gap: 12px;
 `;
 
-const DrawerAction = styled(Link)<{ $meal?: boolean }>`
+const DrawerAction = styled(Link)`
   .reservation-promo-badge { background: #076050; color: #fff8e8; }
 
   display: flex;
@@ -520,13 +495,8 @@ const DrawerAction = styled(Link)<{ $meal?: boolean }>`
   gap: 12px;
   min-height: 86px;
   padding: 16px;
-  border: 1px solid #263c2226;
-  border-radius: ${({ $meal }) => $meal ? '20px 8px 20px 20px' : '20px 20px 20px 8px'};
-  background: ${({ $meal }) => $meal ? '#076050' : '#fdcd43'};
-  color: ${({ $meal }) => $meal ? '#fffaf0' : '#263c22'};
-  box-shadow: 0 4px 0 ${({ $meal }) => $meal ? '#03473b' : '#d4aa2b'};
-  text-decoration: none;
-  transition: transform 160ms ease, box-shadow 160ms ease;
+  text-align: left;
+  justify-content: flex-start;
 
   > svg:first-child {
     flex-shrink: 0;
@@ -541,7 +511,6 @@ const DrawerAction = styled(Link)<{ $meal?: boolean }>`
   > span { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; }
   strong { width: 100%; font-size: 1rem; line-height: 1.3; font-weight: 850; }
   small { font-size: .73rem; line-height: 1.4; opacity: .9; }
-  &:hover { color: ${({ $meal }) => $meal ? '#fffaf0' : '#263c22'}; transform: translateY(-2px); }
   &[aria-current="page"] { outline: 2px dashed currentColor; outline-offset: -6px; }
   &:focus-visible { outline: 3px solid #a15b11; outline-offset: 5px; }
   @media (prefers-reduced-motion: reduce) { transition: none; &:hover { transform: none; } }
@@ -687,7 +656,7 @@ const Navbar = ({ renderStatic = false }: { renderStatic?: boolean }) => {
       <MobileLeft><IconAction ref={menuTriggerRef} aria-controls="mobile-navigation" aria-label={t("navigation.openMenu")} aria-expanded={drawerOpen} onClick={() => setDrawerOpen(true)} type="button"><BurgerIcon aria-hidden="true"><span /></BurgerIcon></IconAction></MobileLeft>
       <Logo className="logo-bonefree" aria-label={t("navigation.bonefreeHome")} onClick={closeDrawer} to="/"><img {...brandLogo} sizes="43px" className="img-fluid img-25" alt="Bonefree" /></Logo>
       <CenterNav aria-label={t("navigation.main")}>{desktopLinks.filter(link => link.path !== "/reservations").map(({ path, labelKey }) => <PillLink $active={isActive(path)} key={path} to={path}>{t(labelKey)}</PillLink>)}</CenterNav>
-      <NavActions><LanguageSwitcher /><ReservationLink $active={isActive("/reservations")} aria-current={isActive("/reservations") ? "page" : undefined} to="/reservations"><Sparkles size={16} aria-hidden="true" />{t("navigation.reserveTable")}<ReservationPromotionBadge promotion={promotion} compact /></ReservationLink></NavActions>
+      <NavActions><LanguageSwitcher /><ReservationLink aria-current={isActive("/reservations") ? "page" : undefined} to="/reservations"><Sparkles size={16} aria-hidden="true" />{t("navigation.reserveTable")}<ReservationPromotionBadge promotion={promotion} compact /></ReservationLink></NavActions>
       <MobileRight><LanguageSwitcher className="language-switcher-mobile-nav" /></MobileRight>
     </NavInner></TopNav>
     {drawerOpen && <><Backdrop tabIndex={-1} aria-hidden="true" aria-label={t("navigation.closeMenu")} onClick={closeDrawer} type="button" /><MobileDrawer ref={drawerRef} id="mobile-navigation" role="dialog" aria-modal="true" aria-label={t("navigation.mobile")}>
@@ -695,10 +664,10 @@ const Navbar = ({ renderStatic = false }: { renderStatic?: boolean }) => {
       <DrawerBody>
         <DrawerGreeting><Sun size={24} aria-hidden="true" />{t("navigation.mobileGreeting")}</DrawerGreeting>
         <DrawerActions>
-          <DrawerAction aria-current={isActive("/reservations") ? "page" : undefined} onClick={closeDrawer} to="/reservations">
+          <DrawerAction className="bf-action" aria-current={isActive("/reservations") ? "page" : undefined} onClick={closeDrawer} to="/reservations">
             <CalendarDays aria-hidden="true" /><span><strong>{t("navigation.reserveTable")}</strong><ReservationPromotionBadge promotion={promotion} compact /><small>{t("navigation.reserveHint")}</small></span><ArrowUpRight size={21} aria-hidden="true" />
           </DrawerAction>
-          <DrawerAction $meal aria-current={isActive("/meal-finder") ? "page" : undefined} onClick={closeDrawer} to="/meal-finder">
+          <DrawerAction className="bf-action bf-action--green" aria-current={isActive("/meal-finder") ? "page" : undefined} onClick={closeDrawer} to="/meal-finder">
             <Sparkles aria-hidden="true" /><span><strong>{t("navigation.mealFinder")}</strong><small>{t("navigation.mealFinderHint")}</small></span><ArrowUpRight size={21} aria-hidden="true" />
           </DrawerAction>
         </DrawerActions>

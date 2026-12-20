@@ -73,7 +73,7 @@ export function FinderExperience({ config, refreshConfig, menuUrl = '/menu' }: {
        {featured && <><span className="mf-eyebrow"><Sparkles size={15} aria-hidden="true" />{t('pickedForYou')}</span><h3>{t('whyMatch')}</h3></>}
        <ul className="mf-reasons">{match.reasons.map(reason => <li key={reason}><Check size={17} aria-hidden="true" /><span>{t(`reason_${reason}`)}</span></li>)}</ul>
      </div>
-     {featured && <Link className="mf-details" to={`/product/${match.product.id}`}>{t('details')}<ArrowRight size={18} aria-hidden="true" /></Link>}
+     {featured && <Link className="mf-details bf-action bf-action--secondary" to={`/product/${match.product.id}`}>{t('details')}<ArrowRight size={18} aria-hidden="true" /></Link>}
    </div>;
  }
  function choose(selection: Pick<QuizState, 'answers'> & Partial<Pick<QuizState, 'gluten'>>) {
@@ -113,7 +113,7 @@ export function FinderExperience({ config, refreshConfig, menuUrl = '/menu' }: {
        <ol className="mf-steps" aria-hidden="true">{steps.map((id,index) => <li key={id} className={index === step ? 'is-current' : index < step ? 'is-done' : ''}><span>{index < step ? <Check size={13} /> : `0${index + 1}`}</span>{t(`step_${id}`)}</li>)}</ol>
        {options.length === 0 ? <div className="mf-state">
          <h2 id="mf-question" tabIndex={-1} ref={heading}>{t('noGlutenMatches')}</h2>
-         <Link className="mf-secondary" to="/contact">{t('contact')}</Link>
+         <Link className="mf-secondary bf-action bf-action--secondary" to="/contact">{t('contact')}</Link>
        </div> : <>
        <div className="mf-host" key={steps[step]}>
          <Paulo className="mf-portrait" expression={dietary ? 'welcome' : question.id === 'course' ? 'thinking' : question.id === 'style' ? 'curious' : 'wink'} />
@@ -125,7 +125,7 @@ export function FinderExperience({ config, refreshConfig, menuUrl = '/menu' }: {
        </div>
        <div className="mf-options">
          {options.map(({id, label, Icon, selected, select}) => (
-           <button key={id} aria-pressed={selected} onClick={select}>
+           <button className="bf-action bf-action--secondary" key={id} aria-pressed={selected} onClick={select}>
              <span className="mf-option-icon"><Icon size={25} aria-hidden="true" /></span>
              <span className="mf-option-label">{label}</span>
              <span className="mf-option-arrow" aria-hidden="true">{selected ? <Check size={19} /> : <ArrowRight size={19} />}</span>
@@ -144,19 +144,19 @@ export function FinderExperience({ config, refreshConfig, menuUrl = '/menu' }: {
          </div>
        </div>
        <ul className="mf-answer-summary" aria-label={t('yourChoices')}>{questions.map(q => {const option = q.options.find(o => o.id === answers[q.id]); return option ? <li key={q.id}>{localizedText(option.label, locale)}</li> : null;})}{gluten && <li>{t('gluten')}</li>}</ul>
-       {error ? <div className="mf-state" role="alert"><ChefHat size={32} aria-hidden="true" /><p>{t(error.outdated ? 'outdated' : 'error')}</p><button className="mf-secondary" onClick={error.outdated ? reset : () => setRetry(n => n + 1)}>{t(error.outdated ? 'restart' : 'retry')}</button></div> : !result ? <div className="mf-loading" role="status"><span className="mf-loading-icon"><UtensilsCrossed size={32} aria-hidden="true" /></span><p>{t('loading')}</p></div> : <>
+       {error ? <div className="mf-state" role="alert"><ChefHat size={32} aria-hidden="true" /><p>{t(error.outdated ? 'outdated' : 'error')}</p><button className="mf-secondary bf-action bf-action--secondary" onClick={error.outdated ? reset : () => setRetry(n => n + 1)}>{t(error.outdated ? 'restart' : 'retry')}</button></div> : !result ? <div className="mf-loading" role="status"><span className="mf-loading-icon"><UtensilsCrossed size={32} aria-hidden="true" /></span><p>{t('loading')}</p></div> : <>
          {result.closest && <p className="mf-closest"><Sparkles size={18} aria-hidden="true" />{t('closest')}</p>}
          {result.best ? <>
            <div className="mf-best">{card(result.best, true)}</div>
            {!!(result.alternatives ?? []).length && <section className="mf-alternatives"><div className="mf-section-heading"><h3>{t('alternatives')}</h3><Sparkles size={20} aria-hidden="true" /></div><div className="mf-grid">{(result.alternatives ?? []).map(match => card(match))}</div></section>}
-         </> : <div className="mf-state"><Salad size={36} aria-hidden="true" /><p>{t('empty')}</p><Link className="mf-secondary" to="/contact">{t('contact')}</Link></div>}
+         </> : <div className="mf-state"><Salad size={36} aria-hidden="true" /><p>{t('empty')}</p><Link className="mf-secondary bf-action bf-action--secondary" to="/contact">{t('contact')}</Link></div>}
          <p className="mf-safety"><ShieldCheck size={18} aria-hidden="true" /><span>{t('safety')}</span></p>
        </>}
      </section>}
-     {step > 0 && <div className="mf-actions"><button onClick={() => go({step: step - 1})}><ArrowLeft size={17} aria-hidden="true" />{t('back')}</button><button onClick={reset}><RotateCcw size={16} aria-hidden="true" />{t('restart')}</button></div>}
+     {step > 0 && <div className="mf-actions"><button className="bf-action bf-action--secondary bf-action--compact" onClick={() => go({step: step - 1})}><ArrowLeft size={17} aria-hidden="true" />{t('back')}</button><button className="bf-action bf-action--secondary bf-action--compact" onClick={reset}><RotateCcw size={16} aria-hidden="true" />{t('restart')}</button></div>}
    <div className={`mf-conversion${complete && result?.best ? ' mf-conversion-ready' : ''}`}>
      {complete && result?.best && <div className="mf-conversion-copy"><span className="mf-eyebrow">BoneFree · Costa da Caparica</span><h3>{t('tableTitle')}</h3><p>{t('tableCopy')}</p></div>}
-     <div className="mf-conversion-links"><Link className={complete && result?.best ? 'mf-primary' : 'mf-secondary'} to="/reservations">{t('reserve')}<ArrowRight size={17} aria-hidden="true" /></Link><Link className="mf-text-link" to={menuUrl}>{t('menu')}</Link></div>
+     <div className="mf-conversion-links"><Link className={complete && result?.best ? 'mf-primary bf-action' : 'mf-secondary bf-action bf-action--secondary'} to="/reservations">{t('reserve')}<ArrowRight size={17} aria-hidden="true" /></Link><Link className="mf-text-link" to={menuUrl}>{t('menu')}</Link></div>
    </div>
  </div>;
 }
@@ -175,5 +175,5 @@ export function MealFinderContent({menuUrl = '/menu'}: {menuUrl?: string}) {
    mealFinderService.config(controller.signal).then(data => {if (!controller.signal.aborted) {setConfig(data); setError(false);}}).catch(() => {if (!controller.signal.aborted) setError(true);});
    return () => controller.abort();
  }, [retry]);
- return <main className="meal-finder"><header className="mf-page-header"><Link className="mf-text-link" to={menuUrl}><ArrowLeft size={17} aria-hidden="true" />{t('menu')}</Link><h1 className="visually-hidden">{t('title')}</h1></header>{error ? <div className="mf-state" role="alert"><p>{t('error')}</p><button className="mf-secondary" onClick={() => setRetry(n => n + 1)}>{t('retry')}</button></div> : config?.enabled ? <FinderExperience menuUrl={menuUrl} config={config} key={config.version} refreshConfig={() => setRetry(n => n + 1)} /> : <div className="mf-state" role="status"><ChefHat size={32} aria-hidden="true" /><p>{t(config ? 'disabled' : 'loading')}</p></div>}{!config?.enabled && <div className="mf-conversion"><Link className="mf-primary" to="/reservations">{t('reserve')}</Link><Link to={menuUrl}>{t('menu')}</Link></div>}</main>;
+ return <main className="meal-finder"><header className="mf-page-header"><Link className="mf-text-link" to={menuUrl}><ArrowLeft size={17} aria-hidden="true" />{t('menu')}</Link><h1 className="visually-hidden">{t('title')}</h1></header>{error ? <div className="mf-state" role="alert"><p>{t('error')}</p><button className="mf-secondary bf-action bf-action--secondary" onClick={() => setRetry(n => n + 1)}>{t('retry')}</button></div> : config?.enabled ? <FinderExperience menuUrl={menuUrl} config={config} key={config.version} refreshConfig={() => setRetry(n => n + 1)} /> : <div className="mf-state" role="status"><ChefHat size={32} aria-hidden="true" /><p>{t(config ? 'disabled' : 'loading')}</p></div>}{!config?.enabled && <div className="mf-conversion"><Link className="mf-primary bf-action" to="/reservations">{t('reserve')}</Link><Link to={menuUrl}>{t('menu')}</Link></div>}</main>;
 }

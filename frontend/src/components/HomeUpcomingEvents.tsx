@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 import ProductLabel from './ui/ProductLabel';
-import { homeAction, homeCard, homeHeading, homeKicker } from './homeStyles';
+import { homeCard, homeHeading, homeKicker } from './homeStyles';
 import { eventCardId, publicEventDate } from '../utils/publicEvents';
 import { resolvedLocale } from '../i18n';
 import EventPhoto from './EventPhoto';
@@ -22,8 +22,8 @@ export default function HomeUpcomingEvents() {
   const events = upcomingEvents.slice(0, visibleCount);
   if (status === 'ready' && upcomingEvents.length === 0) return null;
   return <Section id="home-events" className="home-upcoming" aria-labelledby="home-events-title">
-    <Heading><div><span><Music2 size={18} aria-hidden="true" />{t('events.location')}</span><h2 id="home-events-title">{t('events.upcoming')}</h2></div><Link to="/events">{t('events.viewEvents')}<ArrowUpRight size={19} aria-hidden="true" /></Link></Heading>
-    {status === 'loading' ? <State className="home-event-state" role="status"><CalendarDays size={28} aria-hidden="true" /><p>{t('events.loading')}</p></State> : status === 'error' ? <State className="home-event-state" role="alert"><p>{t('events.loadError')}</p><button type="button" onClick={retry}>{t('actions.retry', {ns: 'common'})}</button></State> : events.length ? <Grid $single={events.length === 1}>{events.map((event, index) => {
+    <Heading><div><span><Music2 size={18} aria-hidden="true" />{t('events.location')}</span><h2 id="home-events-title">{t('events.upcoming')}</h2></div><Link className="bf-action bf-action--secondary" to="/events">{t('events.viewEvents')}<ArrowUpRight size={19} aria-hidden="true" /></Link></Heading>
+    {status === 'loading' ? <State className="home-event-state" role="status"><CalendarDays size={28} aria-hidden="true" /><p>{t('events.loading')}</p></State> : status === 'error' ? <State className="home-event-state" role="alert"><p>{t('events.loadError')}</p><button className="bf-action" type="button" onClick={retry}>{t('actions.retry', {ns: 'common'})}</button></State> : events.length ? <Grid $single={events.length === 1}>{events.map((event, index) => {
       const date = publicEventDate(event.date, resolvedLocale());
       return <Card className="home-event-card" key={event.id}>
         <Photo><EventPhoto event={event} detailsHref={`/events#${eventCardId(event.id)}`} />{index === 0 && <div className="next-label"><ProductLabel>{t('events.next')}</ProductLabel></div>}</Photo>
@@ -37,7 +37,7 @@ export default function HomeUpcomingEvents() {
           </div>
           {event.description && <p>{event.description}</p>}
           <div className="event-actions">
-            <Link className="reservation-reserve-button" to={reservationHref(promotion?.next_date)}>{t('home.reserveTable')}<ReservationPromotionBadge promotion={promotion} compact /><ArrowUpRight size={17} aria-hidden="true" /></Link>
+            <Link className="bf-action reservation-reserve-button" to={reservationHref(promotion?.next_date)}>{t('home.reserveTable')}<ReservationPromotionBadge promotion={promotion} compact /><ArrowUpRight size={17} aria-hidden="true" /></Link>
             <EventLinks event={event} />
           </div>
         </Copy>
@@ -63,7 +63,7 @@ const Heading = styled.div`
   margin-bottom: 24px;
   > div > span { ${homeKicker} }
   h2 { ${homeHeading} margin: 12px 0 0; font-weight: 750; }
-  > a { ${homeAction} flex-shrink: 0; background: var(--home-paper); }
+  > a { flex-shrink: 0; }
 
   @media (max-width: 640px) { flex-direction: column; align-items: flex-start; gap: 12px; }
 `;
@@ -132,10 +132,8 @@ const Copy = styled.div`
   .event-time { background: #fff0c4; }
   svg { flex-shrink: 0; }
   .event-actions { display: flex; align-items: center; flex-wrap: wrap; width: 100%; gap: 12px; padding-top: 18px; margin-top: 20px; border-top: 1px dashed #d0d9c2; }
-  .event-actions > a { ${homeAction} font-size: .75rem; }
+  .event-actions > a { font-size: .75rem; }
   .event-useful-links { margin: 0; gap: 10px; }
-  .event-useful-links > a { min-height: 46px; padding: 11px 15px; border-radius: 13px 13px 13px 4px; background: #edf2e4; border-color: #d0d9c2; color: #375744; font-size: .75rem; }
-  .event-useful-links > a:hover { background: #e0ebd2; }
   @media (max-width: 480px) { padding: 22px; }
 `;
 const State = styled.div`
@@ -149,11 +147,9 @@ const State = styled.div`
   text-align: center;
   color: var(--brand-muted);
   p { margin: 20px 0; }
-  button { ${homeAction} }
 `;
 
-const MoreButton = styled.button`
-  ${homeAction}
+const MoreButton = styled.button.attrs({ className: 'bf-action' })`
   display: flex;
   margin: 28px auto 0;
 `;

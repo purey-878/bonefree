@@ -38,7 +38,7 @@ export default function About() {
           </g>
           <path id="about-hero-leaf" d="M0 0 C-30 -14 -44 -48 -30 -77 C3 -66 19 -30 0 0Z" />
         </defs>
-        <g fill="#94b875" color="#94b875">
+        <g fill="var(--about-leaf)" color="var(--about-leaf)">
           <use href="#about-hero-sprig" transform="translate(85 31) rotate(-20)" />
           <use href="#about-hero-sprig" transform="translate(365 22) rotate(18)" />
           <use href="#about-hero-sprig" transform="translate(670 39) rotate(-15)" />
@@ -84,6 +84,7 @@ export default function About() {
 }
 
 const Page = styled.main`
+  --about-leaf: #94b875;
   overflow: clip;
   background: var(--background-body);
   color: var(--brand-ink);
@@ -152,37 +153,12 @@ const Actions = styled.div`
   margin-top: 32px;
 `;
 
-const Action = styled(Link)`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  max-width: 100%;
-  min-height: 50px;
-  padding: 14px 23px;
-  border-radius: 18px;
-  background: var(--brand-accent);
-  color: #21351d;
-  font-weight: 800;
-  font-size: .88rem;
-  text-decoration: none;
-  transition: transform 180ms ease, box-shadow 180ms ease;
-  svg { flex-shrink: 0; }
-  &:hover { color: #21351d; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0, 0, 0, .12); }
-  @media (prefers-reduced-motion: reduce) { transition: none; }
+const Action = styled(Link).attrs({ className: 'bf-action' })`
+  --action-edge: var(--about-leaf);
+  border-color: #294b3e;
 `;
 
-const TextLink = styled(Link)`
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 12px 0;
-  color: #fff;
-  font-size: .88rem;
-  font-weight: 700;
-  text-decoration: none;
-  &:hover { color: var(--brand-accent); }
-`;
+const TextLink = styled(Action).attrs({ className: 'bf-action--secondary' })``;
 
 const HeroPhotos = styled.div`
   position: relative;

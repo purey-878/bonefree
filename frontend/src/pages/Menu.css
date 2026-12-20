@@ -26,14 +26,8 @@
 .menu-page-hero .menu-mobile-description { max-width: 580px; margin: 16px 0 0; color: #657366; font-size: .94rem; line-height: 1.7; }
 .menu-title-mobile, .menu-mobile-filter-toggle { display: none; }
 
-/* The same small raised edge used by the homepage's buttons. */
-.menu-reservation-link, .menu-reset-button, .menu-feed-status button, .menu-empty-state button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; max-width: 100%; padding: 11px 17px; border: 1px solid var(--menu-ink); border-radius: 15px 15px 15px 5px; background: var(--menu-paper); color: #253e2c; box-shadow: 0 3px 0 var(--brand-main, #7baf4b); font: inherit; font-size: .84rem; font-weight: 750; line-height: 1.4; text-decoration: none; cursor: pointer; transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
-}
 .menu-reservation-link { margin-top: 22px; flex-wrap: wrap; }
 .menu-reservation-link svg { flex-shrink: 0; }
-.menu-reservation-link:hover, .menu-reset-button:hover, .menu-feed-status button:hover, .menu-empty-state button:hover { color: #253e2c; background: var(--menu-mint); transform: translateY(-2px); box-shadow: 0 5px 0 var(--brand-main, #7baf4b); }
-.menu-reservation-link:active, .menu-reset-button:active, .menu-feed-status button:active, .menu-empty-state button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--brand-main, #7baf4b); }
 .menu-page :is(a, button, input[type="range"]):focus-visible { outline: 2px solid #076050; outline-offset: 4px; }
 
 .menu-paulo-callout { position: relative; display: grid; justify-items: start; gap: 8px; min-width: 0; padding: 26px; border: 1px solid #cbd8b9; border-radius: 24px 24px 8px 24px; background: var(--menu-mint); color: var(--menu-ink); box-shadow: 0 4px 0 #7baf4b55; text-decoration: none; transition: transform 160ms ease, box-shadow 160ms ease; }
@@ -41,8 +35,7 @@
 .menu-paulo-character { position: absolute; top: -32px; right: 16px; width: 68px; height: 68px; transform: rotate(7deg); pointer-events: none; }
 .menu-paulo-prompt { max-width: calc(100% - 40px); color: #294b3e; font-size: .95rem; font-weight: 750; line-height: 1.4; }
 .menu-paulo-description { max-width: 30ch; color: #526653; font-size: .8rem; line-height: 1.6; }
-.menu-paulo-action { display: inline-flex; align-items: center; justify-content: center; gap: 9px; max-width: 100%; min-height: 46px; margin-top: 8px; padding: 12px 16px; border: 1px solid #163f30; border-radius: 14px 14px 14px 5px; background: #285442; color: #fffaf0; box-shadow: 0 3px 0 #163f30; font-size: .86rem; font-weight: 750; line-height: 1.4; text-align: center; transition: background 160ms ease, box-shadow 160ms ease; }
-.menu-paulo-action svg { flex-shrink: 0; }
+.menu-paulo-action { margin-top: 8px; }
 .menu-paulo-callout:hover .menu-paulo-action, .menu-paulo-callout:focus-visible .menu-paulo-action { background: #1d4434; box-shadow: 0 4px 0 #163f30; }
 .menu-paulo-callout:active .menu-paulo-action { box-shadow: 0 1px 0 #163f30; }
 .menu-paulo-callout:hover { color: var(--menu-ink); transform: translateY(-2px); box-shadow: 0 6px 0 #7baf4b55; }
@@ -107,17 +100,15 @@
 .menu-product-card .product-card-media::before { display: none; }
 .menu-product-card .product-card-body { min-width: 0; }
 .menu-product-card .product-card-body h3 { color: var(--menu-ink); font-size: 1.15rem; }
-.menu-product-card .product-card-body a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 11px; border: 1px solid var(--menu-ink); border-radius: 13px 13px 13px 4px; background: var(--menu-paper); color: #285442; box-shadow: 0 3px 0 var(--brand-main, #7baf4b); font-size: .72rem; font-weight: 750; line-height: 1.4; text-decoration: none; }
-.menu-product-card .product-card-body a:hover { background: var(--menu-mint); }
 .menu-page [aria-label="Loading product"] { border: 1px solid var(--menu-line); border-radius: 24px 24px 24px 8px; background: var(--menu-paper); box-shadow: 0 4px 0 #7baf4b33; }
 .menu-empty-state { position: relative; display: grid; place-items: center; align-content: center; gap: 14px; min-height: 320px; padding: 32px; border: 1px solid var(--menu-line); border-radius: 24px 24px 24px 8px; background: var(--menu-paper); box-shadow: 0 4px 0 #7baf4b33; text-align: center; }
 .menu-empty-state > svg { width: 48px; height: 48px; padding: 10px; border-radius: 16px 16px 5px 16px; background: var(--menu-mint); color: #6a8b52; transform: rotate(-6deg); }
 .menu-empty-state > span { color: #526653; font-size: .72rem; font-weight: 700; }
 .menu-empty-state h2 { margin: 0; color: var(--menu-ink); font-size: clamp(1.7rem, 4vw, 2.5rem); font-weight: 850; line-height: 1.15; letter-spacing: -.035em; }
 .menu-empty-state p { max-width: 420px; margin: 0; color: #657366; font-size: .9rem; line-height: 1.7; }
-.menu-empty-state button { margin-top: 8px; background: #f5d77d; }
+.menu-empty-state button { margin-top: 8px; }
 .menu-feed-status { min-height: 80px; padding: 24px 0; text-align: center; color: #657366; font-size: .82rem; line-height: 1.6; }
-.menu-feed-status button { margin-top: 8px; background: #f5d77d; }
+.menu-feed-status button { margin-top: 8px; }
 
 @media (max-width: 1120px) {
   .menu-shell { display: block; }
@@ -169,6 +160,6 @@
   .products-grid { gap: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .menu-reservation-link, .menu-reset-button, .menu-feed-status button, .menu-empty-state button, .menu-paulo-callout, .menu-paulo-action, .menu-category-list button, .menu-sort-trigger > svg { transition: none; }
-  .menu-reservation-link:hover, .menu-reservation-link:active, .menu-reset-button:hover, .menu-reset-button:active, .menu-feed-status button:hover, .menu-feed-status button:active, .menu-empty-state button:hover, .menu-empty-state button:active, .menu-paulo-callout:hover, .menu-page .menu-product-card:hover { transform: none; }
+  .menu-paulo-callout, .menu-paulo-action, .menu-category-list button, .menu-sort-trigger > svg { transition: none; }
+  .menu-paulo-callout:hover, .menu-page .menu-product-card:hover { transform: none; }
 }

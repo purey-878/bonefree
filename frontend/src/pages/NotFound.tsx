@@ -161,26 +161,6 @@ const Actions = styled.div`
   gap: 0.75rem;
   margin-top: 2rem;
 
-  a {
-    display: inline-flex;
-    min-height: 52px;
-    align-items: center;
-    justify-content: center;
-    gap: 0.55rem;
-    border-radius: var(--theme-radius, var(--radius-sm));
-    padding: 0 1.15rem;
-    font-weight: 900;
-    text-decoration: none;
-    transition:
-      transform 180ms ease,
-      background 180ms ease,
-      border-color 180ms ease;
-  }
-
-  a:hover {
-    transform: translateY(-2px);
-  }
-
   @media (max-width: 440px) {
     display: grid;
 
@@ -190,30 +170,9 @@ const Actions = styled.div`
   }
 `
 
-const PrimaryLink = styled(Link)`
-  border: 1px solid var(--brand-secondary);
-  background: var(--brand-secondary);
-  color: #ffffff;
-  box-shadow: 0 14px 30px color-mix(in srgb, var(--brand-secondary) 24%, transparent);
+const PrimaryLink = styled(Link).attrs({ className: 'bf-action' })``
 
-  &:hover {
-    border-color: var(--brand-ink);
-    background: var(--brand-ink);
-    color: #ffffff;
-  }
-`
-
-const SecondaryLink = styled(Link)`
-  border: 1px solid var(--glass-border);
-  background: var(--theme-surface, #ffffff);
-  color: var(--brand-ink);
-
-  &:hover {
-    border-color: var(--brand-main);
-    background: color-mix(in srgb, var(--brand-main) 10%, var(--theme-surface, #ffffff));
-    color: var(--brand-ink);
-  }
-`
+const SecondaryLink = styled(Link).attrs({ className: 'bf-action bf-action--secondary' })``
 
 const ErrorArtwork = styled.div`
   position: relative;

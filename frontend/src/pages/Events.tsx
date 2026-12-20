@@ -46,7 +46,7 @@ export default function Events() {
             <path d="M0 125 Q-2 65 0 15 M0 96 Q-37 74 -47 34 M0 74 Q29 60 41 16 M-24 76 Q-48 77 -65 59 M-37 56 V20 M23 58 Q48 60 63 39 M10 64 Q23 40 17 11 M-1 56 Q-15 42 -12 21" />
           </g>
         </defs>
-        <g color="#73c9c7">
+        <g color="var(--event-turquoise)">
           <use href="#events-hero-sea-fan" transform="translate(75 18) rotate(-12)" />
           <use href="#events-hero-coral" transform="translate(460 12) rotate(8)" />
           <use href="#events-hero-sea-fan" transform="translate(825 20) rotate(-8)" />
@@ -106,7 +106,7 @@ export default function Events() {
           {src: '/assets/images/about-img-1.webp', alt: 'events.galleryAlt3'},
         ].map(photo => <figure key={photo.src}><img src={photo.src} alt={t(photo.alt)} loading="lazy" /></figure>)}
       </Atmosphere>
-      <Visit><div><Kicker><MapPin size={17} aria-hidden="true" />{t('events.location')}</Kicker><h2>{t('events.ctaTitle')}</h2></div><Action to="/contact">{t('events.findRestaurant')}<ArrowUpRight size={20} aria-hidden="true" /></Action><Waves className="visit-waves" aria-hidden="true" /></Visit>
+      <Visit><div><Kicker><MapPin size={17} aria-hidden="true" />{t('events.location')}</Kicker><h2>{t('events.ctaTitle')}</h2></div><Directions to="/contact">{t('events.findRestaurant')}<ArrowUpRight size={20} aria-hidden="true" /></Directions><Waves className="visit-waves" aria-hidden="true" /></Visit>
     </Content>
   </Page>;
 }
@@ -124,9 +124,10 @@ const Page = styled.main`
   color: var(--brand-ink);
   h1, h2, h3 { font-weight: var(--font-weight-heading, 900); letter-spacing: -.035em; }
   h2 { font-size: clamp(2rem, 3.6vw, 3.4rem); line-height: 1.12; }
-  a:focus-visible, button:focus-visible { outline: 3px solid var(--brand-accent); outline-offset: 5px; }
+  a:not(.bf-action):focus-visible, button:not(.bf-action):focus-visible { outline: 3px solid var(--brand-accent); outline-offset: 5px; }
 `;
 const Hero = styled.section`
+  --event-turquoise: #73c9c7;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -169,18 +170,9 @@ const Kicker = styled.span`
   font-weight: 700;
   svg { flex-shrink: 0; }
 `;
-const HeroAction = styled.a`
-  display: inline-flex;
-  align-items: center;
-  gap: 20px;
-  padding: 15px 23px;
-  border-radius: 18px;
-  background: var(--brand-accent);
-  color: var(--brand-ink);
-  font-size: .88rem;
-  font-weight: 800;
-  text-decoration: none;
-  &:hover { color: var(--brand-ink); transform: translateY(-2px); }
+const HeroAction = styled.a.attrs({ className: 'bf-action' })`
+  --action-edge: var(--event-turquoise);
+  border-color: #0b3d56;
 `;
 const HeroPhoto = styled.figure`
   position: relative;
@@ -241,11 +233,12 @@ const EventCard = styled.article<{ $featured: boolean }>`
   scroll-margin-top: 95px;
   grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
   border: 1px solid var(--glass-border);
-  border-radius: 32px;
+  border-radius: 32px 32px 32px 9px;
+  box-shadow: 0 4px 0 #ccdee1;
   overflow: hidden;
   background: ${({$featured}) => $featured ? 'color-mix(in srgb, var(--brand-main) 8%, var(--glass-bg-strong))' : 'var(--glass-bg-strong)'};
   &:focus-visible { outline: 2px solid var(--brand-secondary); outline-offset: 4px; }
-  @media (max-width: 750px) { grid-template-columns: minmax(0, 1fr); border-radius: 26px; }
+  @media (max-width: 750px) { grid-template-columns: minmax(0, 1fr); border-radius: 26px 26px 26px 8px; }
 `;
 const EventImage = styled.div`
   display: flex;
@@ -275,34 +268,16 @@ const EventFacts = styled.dl`
   small { color: var(--brand-muted); font-weight: 400; }
   @media (max-width: 380px) { > div { grid-template-columns: 1fr; gap: 5px; } }
 `;
-const CardActions = styled.div`display: flex; align-items: center; flex-wrap: wrap; gap: 16px;`;
-const Action = styled(Link)`
-  display: inline-flex;
+const CardActions = styled.div`
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
-  max-width: 100%;
-  padding: 15px 23px;
-  border-radius: 18px;
-  background: var(--brand-accent);
-  color: var(--brand-ink);
-  font-size: .88rem;
-  font-weight: 800;
-  text-decoration: none;
-  svg { flex-shrink: 0; }
-  &:hover { color: var(--brand-ink); transform: translateY(-2px); }
+  flex-wrap: wrap;
+  gap: 16px;
+  width: 100%;
+  @media (max-width: 480px) { > a { width: 100%; } }
 `;
-const Directions = styled(Link)`
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding-block: 10px;
-  color: var(--brand-secondary);
-  font-size: .8rem;
-  font-weight: 700;
-  text-decoration: none;
-  &:hover { text-decoration: underline; color: var(--brand-secondary); }
-`;
+const Action = styled(Link).attrs({ className: 'bf-action' })``;
+const Directions = styled(Link).attrs({ className: 'event-text-link' })``;
 const State = styled.div`
   display: flex;
   align-items: center;
@@ -311,7 +286,8 @@ const State = styled.div`
   min-height: 260px;
   padding: 45px 25px;
   border: 1px solid var(--glass-border);
-  border-radius: 30px;
+  border-radius: 30px 30px 30px 8px;
+  box-shadow: 0 4px 0 #ccdee1;
   background: var(--glass-bg-strong);
   text-align: center;
   > svg { color: var(--brand-secondary); }
@@ -319,7 +295,7 @@ const State = styled.div`
   p { color: var(--brand-muted); max-width: 500px; font-size: .95rem; line-height: 1.8; margin: 18px 0 24px; }
 `;
 const IconTile = styled.div`display: grid; place-items: center; width: 70px; height: 70px; border-radius: 23px; background: color-mix(in srgb, var(--brand-accent) 40%, var(--glass-bg-strong)); color: var(--brand-secondary);`;
-const Retry = styled.button`border: 0; padding: 13px 22px; border-radius: 16px; background: var(--brand-accent); color: var(--brand-ink); font-weight: 700; cursor: pointer;`;
+const Retry = styled.button.attrs({ className: 'bf-action' })``;
 const Atmosphere = styled.section`
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -348,20 +324,4 @@ const Visit = styled.section`
   @media (max-width: 750px) { flex-direction: column; align-items: flex-start; }
 `;
 
-const MoreButton = styled.button`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: 48px;
-  margin: 28px auto 0;
-  padding: 12px 22px;
-  border: 1px solid var(--glass-border);
-  border-radius: 16px 16px 16px 5px;
-  background: var(--brand-accent);
-  color: var(--brand-ink);
-  font: inherit;
-  font-size: .88rem;
-  font-weight: 600;
-  &:focus-visible { outline: 3px solid var(--brand-secondary); outline-offset: 4px; }
-`;
+const MoreButton = styled.button.attrs({ className: 'bf-action' })`display: flex; margin: 28px auto 0;`;

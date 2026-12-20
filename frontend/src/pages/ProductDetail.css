@@ -22,8 +22,6 @@
 .pd-breadcrumb a, .pd-breadcrumb strong { overflow: hidden; color: inherit; font-weight: 500; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
 .pd-breadcrumb strong { color: var(--pd-ink); }
 .pd-breadcrumb a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.pd-back-btn { display: inline-flex; flex-shrink: 0; align-items: center; gap: 5px; min-height: 44px; padding: 0 14px; border: 1px solid var(--pd-line); border-radius: 14px 14px 14px 5px; background: var(--pd-surface); color: var(--pd-ink); font-size: .85rem; font-weight: 600; }
-.pd-back-btn:hover { background: #e1ecdc; }
 .pd-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: start; gap: clamp(22px, 3vw, 36px); padding: 22px; border: 1px solid var(--pd-line); border-radius: 28px 28px 28px 9px; background: var(--pd-surface); box-shadow: 0 4px 0 #294b3e16; }
 .pd-gallery { position: sticky; top: 95px; min-width: 0; display: grid; gap: 12px; }
 .pd-image-frame {
@@ -66,8 +64,6 @@
 .pd-info-panel .pd-pricing-options dl > div { padding-block: 7px; border-color: var(--pd-line); }
 .pd-info-panel .pd-pricing-options dd { font-weight: 600; }
 .pd-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; padding-top: 5px; }
-.pd-reserve-btn { display: inline-flex; justify-content: center; align-items: center; gap: 10px; min-height: 46px; max-width: 100%; padding: 11px 16px; border: 1px solid #294b3e; border-radius: 15px 15px 15px 5px; background: #f5d77d; color: #294b3e; box-shadow: 0 3px 0 #294b3e; text-decoration: none; font-size: .83rem; font-weight: 750; }
-.pd-reserve-btn:hover { background: #f8e5ad; color: #294b3e; }
 
 .pd-menu-link { display: inline-flex; align-items: center; gap: 8px; padding: 10px 0; color: var(--pd-muted); text-decoration: none; font-size: .82rem; }
 .pd-menu-link:hover { color: var(--pd-ink); text-decoration: underline; text-underline-offset: 4px; }

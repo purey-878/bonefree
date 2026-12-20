@@ -12,6 +12,7 @@ import { i18nReady } from './i18n'
 import { prefetchReservationPromotion } from './hooks/useReservationPromotion'
 
 import 'bootstrap/dist/css/bootstrap.min.css'
+import './styles/actions.css'
 cleanupRetiredBrowserStorage()
 if (!window.location.pathname.startsWith('/admin/') && window.location.pathname !== '/reservations/confirmation') {
   void i18nReady.then(() => prefetchReservationPromotion()).catch(() => { /* The page can retry normally. */ })

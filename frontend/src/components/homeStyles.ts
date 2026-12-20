@@ -30,34 +30,3 @@ export const homeHeading = css`
   letter-spacing: -.035em;
   text-wrap: balance;
 `;
-
-export const homeAction = css`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  min-height: 46px;
-  max-width: 100%;
-  padding: 11px 17px;
-  border: 1px solid #294b3e;
-  border-radius: 15px 15px 15px 5px;
-  background: var(--brand-accent, #fdcd43);
-  color: #253e2c;
-  box-shadow: 0 3px 0 #294b3e;
-  font: inherit;
-  font-size: .84rem;
-  font-weight: 750;
-  line-height: 1.4;
-  text-decoration: none;
-  text-align: center;
-  cursor: pointer;
-  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
-  svg { flex-shrink: 0; }
-  &:hover { transform: translateY(-2px); background: #ffdb70; color: #253e2c; box-shadow: 0 5px 0 #294b3e; text-decoration: none; }
-  &:active { transform: translateY(2px); box-shadow: 0 1px 0 #294b3e; }
-  &:focus-visible { outline: 3px solid #076050; outline-offset: 4px; box-shadow: 0 0 0 7px #fff8e8; }
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-    &:hover, &:active { transform: none; box-shadow: 0 3px 0 #294b3e; }
-  }
-`;

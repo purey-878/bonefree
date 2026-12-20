@@ -288,23 +288,6 @@ const Actions = styled.div`
   gap: 0.75rem;
   margin-top: 2rem;
 
-  a {
-    display: inline-flex;
-    min-height: 52px;
-    align-items: center;
-    justify-content: center;
-    gap: 0.55rem;
-    border-radius: var(--radius-sm);
-    padding: 0 1.15rem;
-    font-weight: 900;
-    text-decoration: none;
-    transition: transform 180ms ease, background 180ms ease, border-color 180ms ease;
-  }
-
-  a:hover {
-    transform: translateY(-2px);
-  }
-
   @media (max-width: 460px) {
     display: grid;
 
@@ -314,26 +297,5 @@ const Actions = styled.div`
   }
 `
 
-const PrimaryLink = styled(Link)`
-  border: 1px solid var(--brand-main);
-  background: var(--brand-main);
-  color: #ffffff;
-
-  &:hover {
-    border-color: var(--brand-secondary);
-    background: var(--brand-secondary);
-    color: #ffffff;
-  }
-`
-
-const SecondaryLink = styled(Link)`
-  border: 1px solid var(--glass-border);
-  background: var(--theme-surface, #ffffff);
-  color: var(--brand-ink);
-
-  &:hover {
-    border-color: var(--brand-main);
-    background: color-mix(in srgb, var(--brand-main) 10%, var(--theme-surface, #ffffff));
-    color: var(--brand-ink);
-  }
-`
+const PrimaryLink = styled(Link).attrs({ className: 'bf-action' })``
+const SecondaryLink = styled(Link).attrs({ className: 'bf-action bf-action--secondary' })``

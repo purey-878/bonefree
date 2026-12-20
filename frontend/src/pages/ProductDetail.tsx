@@ -228,7 +228,7 @@ export const ProductDetail = () => {
 
       <main className="pd-shell">
         <nav className="pd-breadcrumb" aria-label={t("productDetail.breadcrumb")}>
-          <button className="pd-back-btn" onClick={handleBack} type="button">
+          <button className="pd-back-btn bf-action bf-action--secondary bf-action--compact" onClick={handleBack} type="button">
             <ChevronLeft size={17} />
             {t("productDetail.back")}
           </button>
@@ -322,7 +322,7 @@ export const ProductDetail = () => {
             </div>
 
             <ProductPricingDetails portions={product.portions} extras={product.extras} />
-            <div className="pd-actions"><Link className="pd-reserve-btn reservation-reserve-button" to={reservationHref(promotion?.next_date)}>{t("home.reserveTable")}<ReservationPromotionBadge promotion={promotion} compact /><ArrowUpRight size={19} aria-hidden="true" /></Link><Link className="pd-menu-link" to="/menu">{t("productDetail.backMenu")}<ArrowUpRight size={17} aria-hidden="true" /></Link></div>
+            <div className="pd-actions"><Link className="pd-reserve-btn bf-action reservation-reserve-button" to={reservationHref(promotion?.next_date)}>{t("home.reserveTable")}<ReservationPromotionBadge promotion={promotion} compact /><ArrowUpRight size={19} aria-hidden="true" /></Link><Link className="pd-menu-link" to="/menu">{t("productDetail.backMenu")}<ArrowUpRight size={17} aria-hidden="true" /></Link></div>
 
 
             {inactiveNonBaseIngredients.length > 0 && (

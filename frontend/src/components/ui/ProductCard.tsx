@@ -325,24 +325,9 @@ const ProductPriceRow = styled.div`
   gap: 1rem;
 `
 
-const ProductDetailsButton = styled.a`
-  display: inline-flex;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  padding: 0.55rem 0.8rem;
-  border: 0;
-  border-radius: 14px 14px 14px 5px;
-  background: transparent;
-  color: var(--product-card-title, var(--brand-ink));
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: none;
-
+const ProductDetailsButton = styled.a.attrs({ className: 'bf-action bf-action--secondary bf-action--compact' })`
+  /* Keep the stretched link anchored to the card during hover and press. */
+  &:is(:hover, :active) { transform: none; }
   &::after {
     content: '';
     position: absolute;
@@ -350,20 +335,7 @@ const ProductDetailsButton = styled.a`
     z-index: 1;
     border-radius: var(--product-card-radius);
   }
-  &:active { text-decoration: underline; text-underline-offset: 3px; }
-  &:hover {
-    background: transparent;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    color: #5c6b58;
-  }
-
-  &:focus-visible {
-    outline: none;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    &::after { outline: 3px solid var(--brand-main); outline-offset: -3px; }
-  }
+  &:focus-visible::after { outline: 3px solid var(--brand-main); outline-offset: -3px; }
 `
 
 const ProductPrice = styled.span`

@@ -1,0 +1,67 @@
+/* Shared by storefront links and buttons. Layout stays with the parent. */
+.bf-action {
+  --action-fill: #fdcd43;
+  --action-hover: #ffdb70;
+  --action-ink: #253e2c;
+  --action-edge: #294b3e;
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  max-width: 100%;
+  padding: 11px 17px;
+  border: 1px solid var(--action-edge);
+  border-radius: 15px 15px 15px 5px;
+  background: var(--action-fill);
+  color: var(--action-ink);
+  box-shadow: 0 3px 0 var(--action-edge);
+  font: inherit;
+  font-size: .86rem;
+  font-weight: 750;
+  line-height: 1.4;
+  text-decoration: none;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+.bf-action--secondary {
+  --action-fill: #fffaf0;
+  --action-hover: #e6efd7;
+  border-radius: 15px 15px 5px 15px;
+}
+.bf-action--green {
+  --action-fill: #285442;
+  --action-hover: #1d4434;
+  --action-ink: #fffaf0;
+  --action-edge: #163f30;
+}
+.bf-action--compact { padding: 9px 12px; min-height: 44px; font-size: .78rem; }
+.bf-action svg { flex-shrink: 0; }
+.bf-action:hover:where(:not(:disabled)) {
+  color: var(--action-ink);
+  background: var(--action-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 var(--action-edge);
+  text-decoration: none;
+}
+.bf-action:active:where(:not(:disabled)) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--action-edge);
+}
+.bf-action:focus-visible {
+  outline: 3px solid #076050;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 7px #fff8e8;
+}
+.bf-action:disabled { cursor: not-allowed; opacity: .6; box-shadow: none; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .bf-action > svg:last-child { transition: transform 160ms ease; }
+  .bf-action:hover:not(:disabled) > svg:last-child { transform: rotate(8deg) translateX(2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bf-action { transition: none; }
+  .bf-action:is(:hover, :active):not(:disabled) { transform: none; box-shadow: 0 3px 0 var(--action-edge); }
+}

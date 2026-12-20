@@ -47,7 +47,7 @@ const Footer: React.FC = () => {
         <div className="bf-footer-intro">
           <Link to="/" className="bf-footer-logo" aria-label={t("navigation.bonefreeHome", { ns: "common" })}><img {...brandLogo} sizes="88px" alt={companyDetails.brandName} /></Link>
           <p>{t("footer.description")}</p>
-          <Link to={reservationHref(promotion?.next_date)} className="bf-footer-reserve reservation-reserve-button"><Sparkles size={18} aria-hidden="true" />{t("navigation.reserveTable", { ns: "common" })}<ReservationPromotionBadge promotion={promotion} compact /><ArrowUpRight size={19} aria-hidden="true" /></Link>
+          <Link to={reservationHref(promotion?.next_date)} className="bf-footer-reserve bf-action reservation-reserve-button"><Sparkles size={18} aria-hidden="true" />{t("navigation.reserveTable", { ns: "common" })}<ReservationPromotionBadge promotion={promotion} compact /><ArrowUpRight size={19} aria-hidden="true" /></Link>
         </div>
 
         <div className="bf-footer-grid">
@@ -66,9 +66,9 @@ const Footer: React.FC = () => {
           <section aria-labelledby="footer-hours-title">
             <h2 id="footer-hours-title"><Clock3 size={18} aria-hidden="true" />{t("contact.hours")}</h2>
             <p className="bf-footer-hours">{t("contact.hoursValue")}</p>
-            <a className="bf-footer-community" href="https://chat.whatsapp.com/HHYqnv1aAByGWne4njshGs" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={socialIconPaths.whatsapp} /></svg><span>{t("footer.community")}</span><ArrowUpRight size={16} aria-hidden="true" /></a>
+            <a className="bf-footer-community bf-action bf-action--secondary bf-action--compact" href="https://chat.whatsapp.com/HHYqnv1aAByGWne4njshGs" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={socialIconPaths.whatsapp} /></svg><span>{t("footer.community")}</span><ArrowUpRight size={16} aria-hidden="true" /></a>
             {socialLinks.length > 0 && <div className="bf-footer-follow"><h3>{t("footer.follow")}</h3><div className="bf-footer-socials" aria-label={t("footer.socialLabel")}>
-              {socialLinks.map(link => <a key={link.platform} href={link.href || "#"} aria-label={link.label} target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={socialIconPaths[link.platform]} /></svg><span>{link.label}</span><ArrowUpRight size={14} aria-hidden="true" /></a>)}
+              {socialLinks.map(link => <a key={link.platform} data-platform={link.platform} href={link.href || "#"} aria-label={link.label} target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={socialIconPaths[link.platform]} /></svg><span>{link.label}</span><ArrowUpRight size={14} aria-hidden="true" /></a>)}
             </div></div>}
           </section>
         </div>
