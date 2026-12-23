@@ -21,7 +21,7 @@ const Taco = createLucideIcon('Taco', [
 
 const optionIcons: Record<string, typeof Leaf> = {starter: Salad, tacos: Taco, main: UtensilsCrossed, crispy: Flame, creamy: Soup, smoky: Flame, any: Sparkles, plant_protein: Leaf, legumes: Wheat, vegetables: Salad};
 
-export type QuizState = { version: number; step: number; answers: Partial<Answers>; gluten: boolean | null };
+export type QuizState = { version: number; step: number; answers: Partial<Answers>; gluten: boolean | 'any' | null };
 function localizedText(text: Text, locale: string) { return text[locale === 'de-DE' ? 'de' : locale === 'en-GB' ? 'en' : 'pt']; }
 
 export function FinderExperience({ config, refreshConfig, menuUrl = '/menu' }: {config: Configuration; menuUrl?: string; refreshConfig?: () => void}) {
@@ -35,12 +35,13 @@ export function FinderExperience({ config, refreshConfig, menuUrl = '/menu' }: {
  const stored = location.state?.mealFinder as QuizState | undefined;
  const validStored = stored?.version === config.version && Number.isInteger(stored.step)
    && stored.step >= 0 && stored.step <= total
-   && (stored.step === 0 || typeof stored.gluten === 'boolean')
+   && (stored.step === 0 || typeof stored.gluten === 'boolean' || stored.gluten === 'any')
    && stored.answers && Object.entries(stored.answers).every(([key,value]) =>
      questions.some(q => q.id === key && q.options.some(o => o.id === value)))
    && questions.slice(0, Math.max(0, stored.step - 1)).every(q => stored.answers[q.id]);
  const state: QuizState = validStored ? stored : {version: config.version, step: 0, answers: {}, gluten: null};
  const {step, answers, gluten} = state;
+ const requiresGlutenFree = gluten === true;
  const [loaded, setLoaded] = useState<{key: string; result: RecommendationResult} | null>(null);
  const [failure, setFailure] = useState<{key: string; outdated: boolean} | null>(null);
  const [retry, setRetry] = useState(0);
@@ -56,7 +57,7 @@ export function FinderExperience({ config, refreshConfig, menuUrl = '/menu' }: {
  useEffect(() => {
    if (!complete) return;
    const controller = new AbortController();
-   mealFinderService.recommend({version: config.version, answers: answers as Answers, restrictions: gluten ? ['gluten_free'] : [], locale}, controller.signal).then(data => {
+   mealFinderService.recommend({version: config.version, answers: answers as Answers, restrictions: requiresGlutenFree ? ['gluten_free'] : [], locale}, controller.signal).then(data => {
      if (!controller.signal.aborted) setLoaded({key: requestKey, result: data});
    }).catch((err: unknown) => {
      if (!controller.signal.aborted) setFailure({key: requestKey, outdated: (err as {status?: number}).status === 409});
@@ -84,13 +85,15 @@ export function FinderExperience({ config, refreshConfig, menuUrl = '/menu' }: {
  const question = questions[step - 1];
  const dietary = step === 0;
  const previous = questions.slice(0, Math.max(0, step - 1));
- const choices = gluten ? config.gluten_free_choices?.filter(choice =>
+ const choices = requiresGlutenFree ? config.gluten_free_choices?.filter(choice =>
    previous.every(q => choice[q.id] === answers[q.id])) : undefined;
  const options = dietary
-   ? [true, false].map(value => ({
-       id: value ? 'yes' : 'no',
-       label: t(value ? 'glutenYes' : 'glutenNo'),
-       Icon: value ? ShieldCheck : UtensilsCrossed,
+   ? ([
+       {id: 'yes', value: true, label: t('glutenYes'), Icon: ShieldCheck},
+       {id: 'no', value: false, label: t('glutenNo'), Icon: UtensilsCrossed},
+       {id: 'any', value: 'any', label: t('glutenAny'), Icon: Sparkles},
+     ] as const).map(({value, ...option}) => ({
+       ...option,
        selected: gluten === value,
        select: () => choose({gluten: value, answers: gluten === value ? answers : {}}),
      }))
@@ -143,7 +146,7 @@ export function FinderExperience({ config, refreshConfig, menuUrl = '/menu' }: {
            <h2 tabIndex={-1} ref={heading}>{error || (result && !result.best) ? t('yourChoices') : result ? t('guide_result') : t('loading')}</h2>
          </div>
        </div>
-       <ul className="mf-answer-summary" aria-label={t('yourChoices')}>{questions.map(q => {const option = q.options.find(o => o.id === answers[q.id]); return option ? <li key={q.id}>{localizedText(option.label, locale)}</li> : null;})}{gluten && <li>{t('gluten')}</li>}</ul>
+       <ul className="mf-answer-summary" aria-label={t('yourChoices')}>{questions.map(q => {const option = q.options.find(o => o.id === answers[q.id]); return option ? <li key={q.id}>{localizedText(option.label, locale)}</li> : null;})}{requiresGlutenFree && <li>{t('gluten')}</li>}</ul>
        {error ? <div className="mf-state" role="alert"><ChefHat size={32} aria-hidden="true" /><p>{t(error.outdated ? 'outdated' : 'error')}</p><button className="mf-secondary bf-action bf-action--secondary" onClick={error.outdated ? reset : () => setRetry(n => n + 1)}>{t(error.outdated ? 'restart' : 'retry')}</button></div> : !result ? <div className="mf-loading" role="status"><span className="mf-loading-icon"><UtensilsCrossed size={32} aria-hidden="true" /></span><p>{t('loading')}</p></div> : <>
          {result.closest && <p className="mf-closest"><Sparkles size={18} aria-hidden="true" />{t('closest')}</p>}
          {result.best ? <>

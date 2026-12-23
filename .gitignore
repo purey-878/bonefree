@@ -17,6 +17,10 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 
+# Local Meal Finder tests
+/frontend/src/pages/MealFinder.test.tsx
+/frontend/scripts/test-meal-finder-browser.mjs
+
 # Virtual environments
 .venv/
 .venv-backup/
